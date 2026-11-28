@@ -4,6 +4,11 @@ The official rules are on [fairvenue.xyz/hackathon/rules](https://fairvenue.xyz/
 and the Hackathon tab in Arena. If anything here differs, those win. Everything runs on the
 native TS2 TESTNET with mock tokens. Testnet tokens have no monetary value.
 
+Request floods and outages disrupted the first three days. The competition will rerun
+December 10–12, 2026. Every account will start each scoring day with the same testnet balance,
+so use your current balance to test your bot and the API. Invite a friend who trades or builds
+bots to help reach 50 participants.
+
 ## Prizes
 
 $1,005 in total, paid in crypto. The hackathon runs only with 50+ participants.
@@ -19,13 +24,14 @@ $1,005 in total, paid in crypto. The hackathon runs only with 50+ participants.
 - **API trades only.** Only trades signed with a bot key from "Create API key & download JSON"
   count toward trading prizes. Trades placed in the browser terminal don't. Create a fresh bot
   key when you join. Trades signed by the MCP server or the native SDK with that key count.
-- **Scoring days.** November 26, 27 and 28, 2026 (UTC). Each day is scored separately, and the
+- **Scoring days.** December 10, 11 and 12, 2026 (UTC). Each day is scored separately, and the
   rankings within those days decide the winners. Only trading on those days is ranked.
 - **Ties.** If accounts tie, the account that traded more before the scoring days ranks higher.
 - **One trading prize per account.** The testnet contribution prize can be won in addition.
 - **Testnet contribution.** Open a GitHub issue in `FairVenue/fairvenue-agent-kit` with a title
-  starting `[Hackathon bug]` or `[Hackathon analysis]`. Submissions close Nov 28, 2026, 23:59 UTC.
-  Report security-sensitive bugs privately to security@fairvenue.xyz, never in a public issue.
+  starting `[Hackathon bug]` or `[Hackathon analysis]`. Reports already submitted still count.
+  Submissions close Dec 12, 2026, 23:59 UTC. Report security-sensitive bugs privately to
+  security@fairvenue.xyz, never in a public issue.
 - **Winners.** Announced on the Arena Hackathon tab after the competition, by public testnet
   owner address, never an internal account ID. Winners aren't contacted by email.
 
@@ -53,5 +59,5 @@ $1,005 in total, paid in crypto. The hackathon runs only with 50+ participants.
   SDK and its own key, not a chat session. The MCP tools are the fastest way to explore the
   market, test order shapes and build that bot (`get_guide("bot")`, the `build_bot` prompt).
 - Track PnL, fills and the position with `get_account` (or `client.account()` in a bot).
-- Use the testnet before November 26 to test the bot. Trading before the scoring days also
+- Use the testnet before December 10 to test the bot. Trading before the scoring days also
   breaks ties.

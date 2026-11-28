@@ -100,13 +100,18 @@ The repository is a Claude Code plugin and marketplace (`.claude-plugin/`) and a
 
 ## Bot Building Hackathon
 
-Scoring days are **November 26, 27 and 28, 2026 (UTC)**. Each day is scored separately, and the
-rankings within those days decide the winners. It runs only with 50+ participants. Only API
-trades count: trades signed with a bot
-key from **Create API key & download JSON**, including trades your agent signs through the MCP
-server. Keys from before TS2 season 2 no longer sign, so create a new one. Full rules: [fairvenue.xyz/hackathon/rules](https://fairvenue.xyz/hackathon/rules) and
-[skills/fairvenue/references/hackathon.md](skills/fairvenue/references/hackathon.md). Bug reports
-and testnet analyses go in a GitHub issue titled `[Hackathon bug]` or `[Hackathon analysis]`.
+The hackathon has been rescheduled to **December 10, 11 and 12, 2026 (UTC)**. It runs only
+with 50+ participants. Invite a friend who trades or builds bots.
+
+Each day is scored separately and every account starts each scoring day with the same testnet
+balance. Only trades signed with a bot key from **Create API key & download JSON** count,
+including trades your agent signs through the MCP server. Keys from before TS2 season 2
+no longer sign.
+
+Bug reports already submitted still count. New reports and testnet analyses can be submitted
+through December 12 in issues titled `[Hackathon bug]` or `[Hackathon analysis]`.
+See the [official rules](https://fairvenue.xyz/hackathon/rules) and the
+[Agent Skill guide](skills/fairvenue/references/hackathon.md).
 
 ## Native TESTNET SDK
 

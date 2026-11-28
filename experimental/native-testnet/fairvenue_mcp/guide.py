@@ -192,13 +192,18 @@ local journal entry is missing.""",
 Bot Building Hackathon on the FairVenue testnet. Dates, prizes and scoring: {RULES_URL} and \
 the Hackathon tab in Arena.
 
+- Rescheduled scoring days: December 10, 11 and 12, 2026 (UTC). The event runs only with 50+ \
+participants. Invite a friend who trades or builds bots.
+- Each account starts each scoring day with the same testnet balance. Use the testnet to \
+practice before scoring.
 - Only trades signed with a bot key from "Create API key & download JSON" count. Trades sent \
 through this MCP server use that key. Browser terminal trades don't count.
 - Scoring uses hourly returns over full UTC days, so run a standalone bot (get_guide("bot")), \
 not a chat session.
 - Keys from earlier seasons no longer sign. Create a new key and test it before scoring starts.
 - Bug reports and testnet analysis: a GitHub issue in FairVenue/fairvenue-agent-kit titled \
-[Hackathon bug] or [Hackathon analysis]. Send security-sensitive bugs to security@fairvenue.xyz.""",
+[Hackathon bug] or [Hackathon analysis]. Previous reports count, and new reports count through \
+Dec 12, 2026, 23:59 UTC. Send security-sensitive bugs to security@fairvenue.xyz.""",
     "bot": """\
 For trading around the clock, graduate from chat to a standalone bot with the same SDK:
 
