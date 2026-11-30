@@ -101,7 +101,7 @@ The repository is a Claude Code plugin and marketplace (`.claude-plugin/`) and a
 ## Bot Building Hackathon
 
 The hackathon has been rescheduled to **December 10, 11 and 12, 2026 (UTC)**. It runs only
-with 50+ participants. Invite a friend who trades or builds bots.
+with 50+ participants.
 
 Each day is scored separately and every account starts each scoring day with the same testnet
 balance. Only trades signed with a bot key from **Create API key & download JSON** count,
@@ -112,6 +112,14 @@ Bug reports already submitted still count. New reports and testnet analyses can 
 through December 12 in issues titled `[Hackathon bug]` or `[Hackathon analysis]`.
 See the [official rules](https://fairvenue.xyz/hackathon/rules) and the
 [Agent Skill guide](skills/fairvenue/references/hackathon.md).
+
+### Invite friends
+
+Invite a friend to the hackathon. The $250 referral prize pool is split among eligible new
+participants who sign up through an invite link. Sign in at
+[fairvenue.xyz/arena?event=hackathon](https://fairvenue.xyz/arena?event=hackathon), open the
+**Hackathon** tab and press **Copy invite link**. The tab also shows how many people joined with
+your link.
 
 ## Native TESTNET SDK
 

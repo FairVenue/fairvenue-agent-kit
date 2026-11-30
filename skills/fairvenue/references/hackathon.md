@@ -6,8 +6,7 @@ native TS2 TESTNET with mock tokens. Testnet tokens have no monetary value.
 
 Request floods and outages disrupted the first three days. The competition will rerun
 December 10–12, 2026. Every account will start each scoring day with the same testnet balance,
-so use your current balance to test your bot and the API. Invite a friend who trades or builds
-bots to help reach 50 participants.
+so use your current balance to test your bot and the API.
 
 ## Prizes
 
@@ -15,7 +14,8 @@ $1,005 in total, paid in crypto. The hackathon runs only with 50+ participants.
 
 - **Top taker volume**, $250. Requires PnL > 0 and Sharpe > 1.
 - **Top maker volume**, $250. Requires PnL > 0 and Sharpe > 1.
-- **Top PnL**, $250. Requires Sharpe > 2.
+- **Referral prize pool**, $250. Split equally among eligible new participants who sign up through
+  an invite link.
 - **Testnet contribution**, $255, judged by the FairVenue team: the most valuable bug report or
   testnet analysis.
 
@@ -28,6 +28,9 @@ $1,005 in total, paid in crypto. The hackathon runs only with 50+ participants.
   rankings within those days decide the winners. Only trading on those days is ranked.
 - **Ties.** If accounts tie, the account that traded more before the scoring days ranks higher.
 - **One trading prize per account.** The testnet contribution prize can be won in addition.
+- **Referral prize pool.** An invite counts when someone creates their first FairVenue account
+  with Google through an invite link. Clicks, repeat sign-ins and existing accounts don't count.
+  The pool goes to the invited new participants, never to the person who invites.
 - **Testnet contribution.** Open a GitHub issue in `FairVenue/fairvenue-agent-kit` with a title
   starting `[Hackathon bug]` or `[Hackathon analysis]`. Reports already submitted still count.
   Submissions close Dec 12, 2026, 23:59 UTC. Report security-sensitive bugs privately to
@@ -61,3 +64,13 @@ $1,005 in total, paid in crypto. The hackathon runs only with 50+ participants.
 - Track PnL, fills and the position with `get_account` (or `client.account()` in a bot).
 - Use the testnet before December 10 to test the bot. Trading before the scoring days also
   breaks ties.
+
+## Invite friends
+
+Invite a friend to the hackathon. The $250 referral prize pool is split among eligible new
+participants who sign up through an invite link.
+
+Sign in at [fairvenue.xyz/arena?event=hackathon](https://fairvenue.xyz/arena?event=hackathon),
+open the **Hackathon** tab and press **Copy invite link**. The tab also shows how many people
+joined with your link. A link looks like `https://fairvenue.xyz/arena?event=hackathon&ref=<code>`.
+Invite links come only from that page, never from the API or the MCP tools.

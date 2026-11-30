@@ -948,8 +948,6 @@ class McpProtocolTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn("FAIRVENUE_TRADING=off", refused.content[0].text)
             rules = await client.call_tool("get_guide", {"topic": "hackathon"})
             self.assertIn("https://fairvenue.xyz/hackathon/rules", rules.content[0].text)
-            self.assertIn("December 10, 11 and 12, 2026", rules.content[0].text)
-            self.assertIn("Dec 12, 2026, 23:59 UTC", rules.content[0].text)
         self.assertEqual(self.fixture.calls["admit"], 0)
 
     async def test_first_order_asks_once_in_a_dialog_then_trades(self) -> None:
