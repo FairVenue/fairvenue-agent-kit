@@ -88,7 +88,7 @@
   "public_extensions": [
     {
       "path": "pyproject.toml",
-      "sha256": "9b00f788bb0b4211061dc9c52101b7dc189037aaef1f0018b20ec22199149775"
+      "sha256": "b1c350024b3626f69994f50a2a313c42ea9b8e08156f43b9c57128afb2d26f54"
     }
   ],
   "tests": "TS2 tests are byte-identical copies of the source tests: shared JS/Rust vector parity (order ids, signing messages, signatures, request_sha256), TS2 key files (V4 refused by name), installation pins and the client against a synthetic TS2 server. The source-closed schema6 suites test_agent.py and test_context.py are copied with package-local vector paths. The fixtures are byte-identical to verifiable-testnet/trade-settlement/fixtures and onboarding/web.",
