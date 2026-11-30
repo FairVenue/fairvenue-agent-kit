@@ -101,7 +101,7 @@ The repository is a Claude Code plugin and marketplace (`.claude-plugin/`) and a
 ## Bot Building Hackathon
 
 The hackathon has been rescheduled to **December 10, 11 and 12, 2026 (UTC)**. It runs only
-with 50+ participants. Invite a friend who trades or builds bots.
+with 50+ participants.
 
 Each day is scored separately and every account starts each scoring day with the same testnet
 balance. Only trades signed with a bot key from **Create API key & download JSON** count,

@@ -2,7 +2,7 @@
 
 Clients without skill support (or without the ``fairvenue`` skill installed)
 get the same essentials here. Keep this consistent with
-``skills/fairvenue/references/native-testnet.md`` and the public hackathon rules.
+``skills/fairvenue/references/native-testnet.md``. Hackathon facts stay on the rules page.
 """
 
 from __future__ import annotations
@@ -55,8 +55,7 @@ order again until it resolves. "blocked" means some key still has such a request
 first.
 - Public reads and signed calls share global rate limits with every participant. Prefer \
 wait_for_market_update to tight polling.
-- Bot Building Hackathon: only trades signed with an API key count. Prizes need a full day of \
-hourly returns, so a standalone bot usually beats a chat session. See get_guide("hackathon").
+- Bot Building Hackathon: dates, prizes and rules are at {RULES_URL}.
 
 Background: get_guide with topic overview, setup, trading, recovery, hackathon or bot.
 """
@@ -98,7 +97,7 @@ is a dedicated Ed25519 bot key, not the browser terminal key, and it cannot with
 3. It notices the download in the Downloads folder within a second, moves the key into the \
 profile with mode 0600 and removes the downloaded copy. Nobody sees the key's contents.
 4. It initializes the key's continuity database and runs a signed no-order check. The result \
-names the public owner address, which also identifies hackathon winners.
+names the public owner address.
 5. The first signed order asks the user once, in a dialog, to allow trading for the session. \
 They can adjust the per-order limits there. A client that cannot show the dialog gets the same \
 question on a one-shot page in the browser, with Allow and Deny and the default limits. \
@@ -189,21 +188,8 @@ evidence of its outcome. Only the server's lookup answer is. While any is pendin
 requests are blocked. A result may carry journal_error: the outcome is still true, only the \
 local journal entry is missing.""",
     "hackathon": f"""\
-Bot Building Hackathon on the FairVenue testnet. Dates, prizes and scoring: {RULES_URL} and \
-the Hackathon tab in Arena.
-
-- Rescheduled scoring days: December 10, 11 and 12, 2026 (UTC). The event runs only with 50+ \
-participants. Invite a friend who trades or builds bots.
-- Each account starts each scoring day with the same testnet balance. Use the testnet to \
-practice before scoring.
-- Only trades signed with a bot key from "Create API key & download JSON" count. Trades sent \
-through this MCP server use that key. Browser terminal trades don't count.
-- Scoring uses hourly returns over full UTC days, so run a standalone bot (get_guide("bot")), \
-not a chat session.
-- Keys from earlier seasons no longer sign. Create a new key and test it before scoring starts.
-- Bug reports and testnet analysis: a GitHub issue in FairVenue/fairvenue-agent-kit titled \
-[Hackathon bug] or [Hackathon analysis]. Previous reports count, and new reports count through \
-Dec 12, 2026, 23:59 UTC. Send security-sensitive bugs to security@fairvenue.xyz.""",
+Bot Building Hackathon on the FairVenue testnet. Dates, prizes and rules: {RULES_URL} and \
+the Hackathon tab in Arena. To build the bot, read get_guide("bot").""",
     "bot": """\
 For trading around the clock, graduate from chat to a standalone bot with the same SDK:
 
@@ -291,10 +277,8 @@ def build_bot_prompt(strategy: str, language: str) -> str:
 
 def hackathon_prompt() -> str:
     return (
-        "Help me prepare for the FairVenue Bot Building Hackathon. Read get_guide('hackathon') "
-        "and setup_status. Check that my trades will count (a new season 2 API key, not the "
-        "browser terminal). Then propose a plan for the scoring days in the official rules: "
-        "which prize to target, a strategy that can keep PnL above zero with a "
-        "qualifying Sharpe ratio, a standalone bot that covers every UTC hour of each scoring "
-        "day, and risk limits."
+        "Help me prepare for the FairVenue Bot Building Hackathon. Read the official rules at "
+        f"{RULES_URL} and setup_status. Check that my trades will count under those rules. "
+        "Then propose a plan: which prize to target, a strategy and a standalone bot that meet "
+        "its requirements, and risk limits."
     )

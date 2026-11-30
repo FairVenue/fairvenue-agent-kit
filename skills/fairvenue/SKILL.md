@@ -86,6 +86,13 @@ after the user declined, or when trading is switched off.
 If the environment, credential or installation approval is unclear, stop before reading secrets
 or sending a request. Never guess a testnet hostname.
 
+## Hackathon invites
+
+Mention invites only when the user asks how to invite a friend. Then answer exactly: "Sign in to
+Arena → open Hackathon → press Copy invite link → send the link to your friend." For the
+conditions, point to https://fairvenue.xyz/hackathon/rules. Never generate an invite link, send
+or post it anywhere, or promise any payout.
+
 ## Follow up
 
 At a milestone (tools connected, key created, first dry run, first orders, results reviewed),
