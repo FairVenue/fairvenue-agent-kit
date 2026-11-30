@@ -4,9 +4,8 @@ The official rules are on [fairvenue.xyz/hackathon/rules](https://fairvenue.xyz/
 and the Hackathon tab in Arena. If anything here differs, those win. Everything runs on the
 native TS2 TESTNET with mock tokens. Testnet tokens have no monetary value.
 
-Request floods and outages disrupted the first three days. The competition will rerun
-December 10–12, 2026. Every account will start each scoring day with the same testnet balance,
-so use your current balance to test your bot and the API.
+The competition runs December 10–12, 2026. Test your bot early to help FairVenue prepare for
+event traffic. Every account starts each scoring day with the same testnet balance.
 
 ## Prizes
 
@@ -14,8 +13,8 @@ $1,005 in total, paid in crypto. The hackathon runs only with 50+ participants.
 
 - **Top taker volume**, $250. Requires PnL > 0 and Sharpe > 1.
 - **Top maker volume**, $250. Requires PnL > 0 and Sharpe > 1.
-- **Referral prize pool**, $250. Split equally among eligible new participants who sign up through
-  an invite link.
+- **Referral prize pool**, $250. Split equally among participants who invite at least one eligible
+  new sign-up.
 - **Testnet contribution**, $255, judged by the FairVenue team: the most valuable bug report or
   testnet analysis.
 
@@ -30,7 +29,8 @@ $1,005 in total, paid in crypto. The hackathon runs only with 50+ participants.
 - **One trading prize per account.** The testnet contribution prize can be won in addition.
 - **Referral prize pool.** An invite counts when someone creates their first FairVenue account
   with Google through an invite link. Clicks, repeat sign-ins and existing accounts don't count.
-  The pool goes to the invited new participants, never to the person who invites.
+  Each participant who invites at least one eligible new sign-up gets one equal share of the
+  pool. More sign-ups do not increase that share.
 - **Testnet contribution.** Open a GitHub issue in `FairVenue/fairvenue-agent-kit` with a title
   starting `[Hackathon bug]` or `[Hackathon analysis]`. Reports already submitted still count.
   Submissions close Dec 12, 2026, 23:59 UTC. Report security-sensitive bugs privately to
