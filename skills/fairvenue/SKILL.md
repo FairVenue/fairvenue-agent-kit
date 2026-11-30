@@ -86,13 +86,12 @@ after the user declined, or when trading is switched off.
 If the environment, credential or installation approval is unclear, stop before reading secrets
 or sending a request. Never guess a testnet hostname.
 
-## Invite friends
+## Hackathon invites
 
-Once the user is set up and trading, pass this on once: "Invite a friend to the hackathon. The
-$250 referral prize pool is split among eligible new participants who sign up through an invite
-link." The user signs in at https://fairvenue.xyz/arena?event=hackathon, opens the Hackathon tab
-and presses **Copy invite link**. No tool creates invite links. Never make one up or promise the
-inviter a payout.
+Mention invites only when the user asks how to invite a friend. Then answer exactly: "Sign in to
+Arena → open Hackathon → press Copy invite link → send the link to your friend." For the
+conditions, point to https://fairvenue.xyz/hackathon/rules. Never generate an invite link, send
+or post it anywhere, or promise any payout.
 
 ## Follow up
 

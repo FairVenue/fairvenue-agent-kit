@@ -17,7 +17,7 @@ does not connect to mainnet and never routes an order to another venue.
 
 The Hackathon guide, the server instructions and the `hackathon_plan` prompt now link to the
 [official rules](https://fairvenue.xyz/hackathon/rules) for dates, prizes and rules. The skill
-gains an Invite friends block. Trading, signing and recovery behavior are unchanged.
+gains a short Hackathon invites answer. Trading, signing and recovery behavior are unchanged.
 
 ## What's new in 0.4.6
 

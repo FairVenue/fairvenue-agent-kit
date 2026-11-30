@@ -64,13 +64,3 @@ $1,005 in total, paid in crypto. The hackathon runs only with 50+ participants.
 - Track PnL, fills and the position with `get_account` (or `client.account()` in a bot).
 - Use the testnet before December 10 to test the bot. Trading before the scoring days also
   breaks ties.
-
-## Invite friends
-
-Invite a friend to the hackathon. The $250 referral prize pool is split among eligible new
-participants who sign up through an invite link.
-
-Sign in at [fairvenue.xyz/arena?event=hackathon](https://fairvenue.xyz/arena?event=hackathon),
-open the **Hackathon** tab and press **Copy invite link**. The tab also shows how many people
-joined with your link. A link looks like `https://fairvenue.xyz/arena?event=hackathon&ref=<code>`.
-Invite links come only from that page, never from the API or the MCP tools.
