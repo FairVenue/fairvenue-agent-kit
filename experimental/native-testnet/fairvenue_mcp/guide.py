@@ -219,6 +219,12 @@ reduce-only orders. client.last_context() says why.
 modify raises unsupported: cancel and place a new order.
 - Give the bot its own key and continuity directory. Never share one key between processes.
 - On startup call recover_original() if has_pending_request() is true, before anything else.
+- During current TESTNET updates, keep the bot alive through a 20-minute maintenance pause. Stop
+  submitting on closed admission or a temporary outage; back off read-only checks with jitter.
+  Keep the same key and custody. After reconnect, resolve any exact original first, then verify
+  open signed admission and refresh the book, orders, fills and positions. Re-arm the dead man's
+  switch before resuming within the existing authorization. Drop missed signals; never catch up
+  queued orders or replace an unknown original. Test this with a fake clock and transport.
 - Read public market data with POST /api/v1/info {"type": "native_market"} and pace reads.
 - Keep a dead man's switch heartbeat and cancel or let it expire on shutdown. Set deadline_ms \
 at least 30 seconds ahead of the current time. Firing disarms it.
@@ -270,7 +276,11 @@ def build_bot_prompt(strategy: str, language: str) -> str:
         "for money that fit the tick and step exactly, LIMIT or slippage-bounded MARKET orders, "
         "cancel by the order_id from each ACK, a no-order dry-run mode that is the default, "
         "configurable size and price limits, structured logs without secrets, and tests "
-        "against a fake transport. Use get_market and get_price_history from this server to "
+        "against a fake transport. Include a maintenance state that survives a 20-minute pause, "
+        "reconciles pending originals and resumes automatically only on fresh open admission, "
+        "market and account reads within the existing authorization. Test a lost reply and a "
+        "restart with the same key and custody, with no duplicate admit or catch-up orders. "
+        "Use get_market and get_price_history from this server to "
         "check assumptions while you build."
     )
 

@@ -208,6 +208,32 @@ outside the best bid and ask for a while. `native_book_history` is a midpoint se
 or Google cookies and bearer tokens for native bots. This client has no funding, withdrawal or
 wallet signer.
 
+## Maintenance and restarts
+
+FairVenue TESTNET is being updated. A restart can interrupt reads or close admission for about
+20 minutes. Build a running bot to pause without exiting or resetting its state:
+
+1. On `admission_closed`, rate limiting, a timeout or temporary unavailability, stop placing
+   orders and discard queued signals and stale market data. Stay on the same origin and keep the
+   same key and durable continuity directory. Back off read-only status and recovery checks
+   with jitter (for example 2 seconds up to 60 seconds); honor any server-provided retry delay.
+   Alert if the outage exceeds the configured tolerance, at least 20 minutes by default.
+   Do not assume the previous dead man's switch canceled anything without a fresh account read.
+2. On restart or reconnect, if `has_pending_request()` is true, use `recover_original()` until
+   the exact outcome is terminal. MCP sessions use `recover_pending_request`. Don't resend or
+   replace it, even after 20 minutes. A permanent credential, deployment or custody error
+   requires operator attention; don't treat it as maintenance or create a new key.
+3. Resume automatically only within the still-authorized session and limits: verify the same
+   deployment, open admission in a fresh signed context, a fresh market snapshot, and current
+   positions, working orders and fills. Re-arm the dead man's switch and confirm its result
+   before submitting new orders if the strategy uses it. Recompute the next action from current
+   state; never catch up missed orders or extend a timed trading session. Dry runs stay dry.
+
+Use a fake clock and transport to test a 20-minute pause and recovery, including a lost admit
+reply, a process restart with the same custody, and a position or working order that changed
+during the outage. Assert zero new trading commands while paused or unresolved, no duplicate
+admit, and resumption only after all checks pass and trading is still authorized.
+
 Matching and margin rules:
 - The service LP replaces its whole ladder periodically around the mark. Taken levels are not
   refilled between refreshes.

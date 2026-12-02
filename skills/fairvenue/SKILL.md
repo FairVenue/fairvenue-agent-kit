@@ -52,10 +52,15 @@ after the user declined, or when trading is switched off.
 - MARKET orders take a small `max_slippage_bps`. `close_position` flattens. There is no modify:
   cancel by `order_id`, then place a new order. Keep a `set_dead_man_switch` heartbeat while
   trading.
-- `accepted` is a journaled receipt, not a fill. `rejected`, `not_placed`, `not_executed` and
-  `failed` mean nothing happened. `admission_closed` means trading is paused: relay the reason.
+- `accepted` is a journaled receipt, not a fill. After an unsuccessful send, only a definitive
+  refusal with no pending original allows a fresh order. `admission_closed` means trading is
+  paused: relay the reason.
 - `outcome_unknown` or `blocked`: call `recover_pending_request` and send nothing else, and do
   not switch keys, until it resolves.
+- FairVenue TESTNET is undergoing updates. Expect temporary API or trading pauses during
+  maintenance. Build standalone bots to ride out a **20-minute outage** and resume automatically
+  within their existing authorization. Follow the [pause and recovery workflow](references/native-testnet.md#maintenance-and-restarts)
+  before generating or running a strategy loop. A restart is not a reason to create a new key.
 
 ## 5. Rules
 
