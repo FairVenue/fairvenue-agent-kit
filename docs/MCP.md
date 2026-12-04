@@ -23,6 +23,7 @@ filled. `get_account` and `get_market` show when the oracle observed the mark.
 already had. Signed reads and orders count their expiry from the exchange's clock once a read has
 shown it, so a local clock that jumps ahead (as on WSL2) no longer stops a running agent. A clock
 more than 30 seconds fast from the start fails with `clock_ahead`, which says how to fix it.
+The browser confirmation page opens once, and the address it opens with works only once.
 
 ## What's new in 0.4.8
 
@@ -274,17 +275,21 @@ When the client cannot show the dialog, the server asks in your browser instead:
   is signed.
 - The page opens at `http://127.0.0.1` on a random port, under a random secret path. It shows
   the same question and limits as the dialog, with **Allow** and **Deny**. Allow uses the
-  default limits (the `FAIRVENUE_MAX_*` settings). Only the page itself can answer. Requests
-  from other sites or other host names are refused.
+  default limits (the `FAIRVENUE_MAX_*` settings). Requests from other sites or other host
+  names are refused.
 - The tool call waits up to 45 seconds for your click. After Allow the original call goes on,
   so the order is placed or the position closes. After Deny nothing is signed.
 - If you don't click in time, the agent asks you to approve in the browser page and then to ask
-  again. The page keeps listening for 10 minutes and the next call picks up your click. A call
-  that finds it still unanswered shows it again.
+  again. The page keeps listening for 10 minutes and the next call picks up your click. That
+  call does not open the page again. Once the page expires, the next call opens a new one.
 - The secret page address goes only to your browser. It is never shown to the agent, logged or
-  journaled, so the agent cannot click it for you. That is why there is no link with
-  `FAIRVENUE_OPEN_BROWSER=0` or without a desktop browser. A remote machine's `127.0.0.1` page
-  would not open on your own computer anyway. The trading switch file below works there.
+  journaled. That is why there is no link with `FAIRVENUE_OPEN_BROWSER=0` or without a desktop
+  browser. A remote machine's `127.0.0.1` page would not open on your own computer anyway. The
+  trading switch file below works there.
+- The address works once. Your browser's first visit moves on to a second address that never
+  appears in a command line. A program that runs as you can read the first address and get there
+  before your browser. The page then says it was already opened. If you did not open it, tell
+  your agent to disable trading, then ask again. See [SECURITY.md](../SECURITY.md).
 
 ### The trading switch file
 
@@ -417,8 +422,8 @@ Read tools carry `readOnlyHint` (`get_account` too: it changes nothing). Signing
   refused too. Neither is ever converted.
 - **You decide.** No order or account setting is signed until you click accept in the trading
   dialog or Allow on the browser confirmation page, or the trading switch says `on`. A dialog
-  answer lasts for the server session only. The model cannot answer the dialog for you and never
-  sees the confirmation page's secret address. It writes the switch file only after you asked it
+  answer lasts for the server session only. The model cannot answer the dialog for you and is
+  never given the confirmation page's address. It writes the switch file only after you asked it
   to trade and your client could not ask you, through a command your client shows you first.
   Signed reads (the connection check, `get_account`) and recovery lookups need no confirmation.
 - **The browser is opened, never driven.** `connect_account` only opens the key page, and the

@@ -1,10 +1,17 @@
 """A one-shot browser page that asks the user to allow trading.
 
 The fallback for clients that cannot show the MCP dialog. The page listens on
-127.0.0.1 only, on a random port, under a random path token. Its URL goes to the
-desktop browser and nowhere else, never to the model, a log or the journal, so
-only a click in the browser can answer it. Allow and Deny are POSTs to that same
-path from the page's own origin. The first answer is final and ends the listener.
+127.0.0.1 only, on a random port. Its URL goes to the desktop browser opener and
+nowhere else, never to the model, a log or the journal. That URL carries a launch
+token that works once: the first visit redirects to a second random path, which
+never appears in a command line. Allow and Deny are POSTs to that second path from
+the page's own origin. The first answer is final and ends the listener.
+
+The opener gets the URL as a command-line argument, and any program running as
+the same user can read it there. Such a program can race the browser to the page
+and answer it. The page then tells the user it was already opened. So this guards
+against accidental trading, not against an agent that runs commands without the
+user's approval.
 """
 
 from __future__ import annotations
@@ -34,11 +41,15 @@ button {{ font: inherit; padding: .5rem 1.5rem; margin-right: .75rem; cursor: po
 <body><main><h1>Allow trading?</h1>{body}</main></body></html>
 """
 _QUESTION = """<p>{message}</p>
-<p>The FairVenue MCP server on this computer asks. Your agent cannot see or click this page.</p>
+<p>The FairVenue MCP server on this computer asks. Your agent is not given this page's address.</p>
 <form method="post">
 <button name="decision" value="allow">Allow</button>
 <button name="decision" value="deny">Deny</button>
 </form>"""
+_ALREADY_OPENED = (
+    "<p>This page was already opened. If you did not open it, another program on this "
+    "computer read its address. Tell your agent to disable trading, then ask again.</p>"
+)
 _POLICY = (
     "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"
 )
@@ -52,7 +63,9 @@ class ConfirmationPage:
         self.decision: str | None = None
         self.expires_at = time.monotonic() + lifetime
         self._question = _QUESTION.format(message=html.escape(message))
-        self._path = "/" + secrets.token_urlsafe(32)
+        self._launch_path = "/" + secrets.token_urlsafe(32)
+        self._answer_path = "/" + secrets.token_urlsafe(32)
+        self._launched = False
         self._lock = threading.Lock()
         page = self
 
@@ -63,7 +76,7 @@ class ConfirmationPage:
                 pass  # The request line carries the token: never log it.
 
             def do_GET(self) -> None:
-                _reply(self, *page._answer(self, post=False))
+                _reply(self, *page._answer(self, post=False), location=page._answer_path)
 
             def do_POST(self) -> None:
                 _reply(self, *page._answer(self, post=True))
@@ -75,8 +88,8 @@ class ConfirmationPage:
 
     @property
     def url(self) -> str:
-        """The secret page URL. Only for the browser opener."""
-        return f"http://{self._host}{self._path}"
+        """The launch URL. Only for the browser opener. It works once."""
+        return f"http://{self._host}{self._launch_path}"
 
     def close(self) -> None:
         """Stop listening within a fraction of a second."""
@@ -95,12 +108,20 @@ class ConfirmationPage:
                 self._server.handle_request()
 
     def _answer(self, request: BaseHTTPRequestHandler, *, post: bool) -> tuple[int, str]:
-        # The unguessable path keeps out everyone who was not shown the page. The Host
+        # The unguessable paths keep out everyone who was not given the page. The Host
         # check stops DNS rebinding and the Origin check a POST from any other page.
-        if not secrets.compare_digest(request.path.encode(), self._path.encode()):
+        path = request.path.encode()
+        launch = secrets.compare_digest(path, self._launch_path.encode())
+        if not launch and not secrets.compare_digest(path, self._answer_path.encode()):
             return 404, "<p>Not found.</p>"
         if request.headers.get("Host") != self._host:
             return 403, "<p>Refused.</p>"
+        if launch:
+            if post:
+                return 403, "<p>Refused.</p>"
+            with self._lock:
+                launched, self._launched = self._launched, True
+            return (410, _ALREADY_OPENED) if launched else (303, "")
         if not post:
             if self.decision is not None:
                 return 410, f"<p>{ANSWERED[self.decision]}</p>"
@@ -123,9 +144,11 @@ class ConfirmationPage:
         return (200 if answered == choice else 409), f"<p>{ANSWERED[answered]}</p>"
 
 
-def _reply(request: BaseHTTPRequestHandler, status: int, body: str) -> None:
+def _reply(request: BaseHTTPRequestHandler, status: int, body: str, location: str = "") -> None:
     data = _PAGE.format(body=body).encode()
     request.send_response(status)
+    if status == 303:
+        request.send_header("Location", location)
     request.send_header("Content-Type", "text/html; charset=utf-8")
     request.send_header("Content-Length", str(len(data)))
     request.send_header("Cache-Control", "no-store")

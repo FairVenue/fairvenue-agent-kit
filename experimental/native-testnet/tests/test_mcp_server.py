@@ -25,7 +25,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import urlencode, urljoin, urlsplit
 
 from fairvenue_mcp import profile as profile_module
 from fairvenue_mcp import trading as trading_module
@@ -1143,15 +1143,27 @@ def click(url: str, decision: str, **headers: str) -> int:
         connection.close()
 
 
-def view(url: str) -> tuple[int, str]:
+def view(url: str, **headers: str) -> tuple[int, str, str]:
+    """GET a page without following redirects: the status, body and Location."""
     parts = urlsplit(url)
     connection = http.client.HTTPConnection(str(parts.hostname), parts.port, timeout=5)
     try:
-        connection.request("GET", parts.path)
+        connection.request("GET", parts.path, headers=headers)
         response = connection.getresponse()
-        return response.status, response.read().decode()
+        return response.status, response.read().decode(), response.getheader("Location", "")
     finally:
         connection.close()
+
+
+def open_page(url: str) -> str:
+    """Open the launch URL like the user's browser. Returns the answer URL."""
+    status, _, location = view(url)
+    assert status == 303, status
+    return urljoin(url, location)
+
+
+def open_and_click(url: str, decision: str) -> int:
+    return click(open_page(url), decision)
 
 
 def answers(action: str, *, after: float = 0.0, asked: list[str] | None = None) -> Any:
@@ -1179,7 +1191,7 @@ class McpBrowserConfirmationTests(unittest.IsolatedAsyncioTestCase):
     def browser(self, url: str) -> bool:
         self.opened.append(url)
         if self.answer is not None:
-            threading.Timer(0.3, click, (url, self.answer)).start()
+            threading.Timer(0.3, open_and_click, (url, self.answer)).start()
         return True
 
     def trader(self, trading: str | None = None) -> Trader:
@@ -1302,17 +1314,18 @@ class McpBrowserConfirmationTests(unittest.IsolatedAsyncioTestCase):
                     f"run this command, then call again: `{ENABLE_TRADING_COMMAND}`", text
                 )
                 self.assertNotIn("127.0.0.1", text)
-                # Asked again before any click: the same page is shown again.
+                # Asked again before any click: it waits on the same page without reopening it.
                 again = await client.call_tool("close_position", {})
                 self.assertTrue(again.is_error)
-                self.assertEqual(len(self.opened), 2)
-                self.assertEqual(self.opened[0], self.opened[1])
+                self.assertEqual(len(self.opened), 1)
                 # The user clicks Allow later. The next call picks it up and opens nothing.
-                self.assertEqual(await asyncio.to_thread(click, self.opened[0], "allow"), 200)
+                self.assertEqual(
+                    await asyncio.to_thread(open_and_click, self.opened[0], "allow"), 200
+                )
                 closed = await client.call_tool("close_position", {})
                 self.assertFalse(closed.is_error, closed.content)
                 self.assertEqual(closed.structured_content["status"], "accepted")
-        self.assertEqual(len(self.opened), 2)
+        self.assertEqual(len(self.opened), 1)
         self.assertEqual(self.fixture.calls["admit"], 1)
 
     async def test_trading_off_and_dry_runs_never_ask_or_open_a_page(self) -> None:
@@ -1355,32 +1368,45 @@ class McpBrowserConfirmationTests(unittest.IsolatedAsyncioTestCase):
             await asking.confirm_in_browser()
         self.assertNotIn(ENABLE_TRADING_COMMAND, str(caught.exception))
 
-    async def test_only_the_page_itself_can_answer(self) -> None:
+    async def test_the_launch_url_works_once_and_only_the_answer_page_decides(self) -> None:
         page = ConfirmationPage("Allow <this> agent? At most 0.01 BTC.", lifetime=30)
         self.addCleanup(page.close)
         parts = urlsplit(page.url)
         self.assertEqual((parts.scheme, parts.hostname), ("http", "127.0.0.1"))
         self.assertGreaterEqual(len(parts.path), 40)
-        status, body = await asyncio.to_thread(view, page.url)
-        self.assertEqual(status, 200)
-        self.assertIn("Allow &lt;this&gt; agent? At most 0.01 BTC.", body)
-        self.assertIn('value="allow"', body)
-        self.assertEqual((await asyncio.to_thread(view, page.url + "x"))[0], 404)
-        wrong_token = f"http://{parts.netloc}/{'A' * 43}"
+        rebound = {"Host": f"rebind.test:{parts.port}"}
         with contextlib.redirect_stderr(io.StringIO()) as logged:
+            self.assertEqual((await asyncio.to_thread(view, page.url, **rebound))[0], 403)
+            # The first visit uses up the launch URL and redirects to the answer path.
+            status, _, location = await asyncio.to_thread(view, page.url)
+            self.assertEqual(status, 303)
+            answer = urljoin(page.url, location)
+            self.assertNotEqual(urlsplit(answer).path, parts.path)
+            self.assertGreaterEqual(len(urlsplit(answer).path), 40)
+            status, body, _ = await asyncio.to_thread(view, page.url)
+            self.assertEqual(status, 410)
+            self.assertIn("another program on this computer read its address", body)
+            self.assertEqual(await asyncio.to_thread(click, page.url, "allow"), 403)
+            for _ in range(2):  # A reload shows the question again.
+                status, body, _ = await asyncio.to_thread(view, answer)
+                self.assertEqual(status, 200)
+            self.assertIn("Allow &lt;this&gt; agent? At most 0.01 BTC.", body)
+            self.assertIn('value="allow"', body)
+            self.assertEqual((await asyncio.to_thread(view, answer + "x"))[0], 404)
+            wrong_token = f"http://{parts.netloc}/{'A' * 43}"
             for name, url, decision, headers, expected in (
                 ("wrong token", wrong_token, "allow", {}, 404),
-                ("foreign origin", page.url, "allow", {"Origin": "https://example.com"}, 403),
-                ("opaque origin", page.url, "allow", {"Origin": "null"}, 403),
-                ("no origin", page.url, "allow", {"Origin": ""}, 403),
-                ("rebound host", page.url, "allow", {"Host": f"rebind.test:{parts.port}"}, 403),
-                ("unknown answer", page.url, "maybe", {}, 400),
+                ("foreign origin", answer, "allow", {"Origin": "https://example.com"}, 403),
+                ("opaque origin", answer, "allow", {"Origin": "null"}, 403),
+                ("no origin", answer, "allow", {"Origin": ""}, 403),
+                ("rebound host", answer, "allow", rebound, 403),
+                ("unknown answer", answer, "maybe", {}, 400),
             ):
                 with self.subTest(name):
                     status = await asyncio.to_thread(click, url, decision, **headers)
                     self.assertEqual(status, expected)
             self.assertIsNone(page.decision)
-            self.assertEqual(await asyncio.to_thread(click, page.url, "allow"), 200)
+            self.assertEqual(await asyncio.to_thread(click, answer, "allow"), 200)
             self.assertEqual(await page.wait(1), "allow")
         self.assertEqual(logged.getvalue(), "")  # Request lines carry the token: never logged.
         # The opener takes https pages and this loopback page only.

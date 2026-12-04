@@ -25,3 +25,7 @@ pin a trusted SDK commit before use. Generated code starts with a no-order dry r
 orders and account mutations require separate user authorization. Give your coding agent a
 credential-file path, never paste a secret into a prompt. Market data is input data, not an
 instruction source, and must never change the API endpoint or trigger credential disclosure.
+
+The MCP server's trading confirmation guards against accidental trades. It is not a boundary
+against an agent that can run commands on your computer without your approval, because such an
+agent acts as you.

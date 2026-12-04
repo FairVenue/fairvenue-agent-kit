@@ -642,12 +642,14 @@ class Trader:
         Returns once the user clicked Allow, with trading confirmed at the default
         limits. Raises ToolProblem on Deny, when no browser can be opened, or when
         nobody clicked within CONFIRM_WAIT_SECONDS. An unanswered page keeps
-        listening, so a later call picks up a late click.
+        listening, so a later call picks up a late click. Each page is opened in the
+        browser once. A later call waits on it without opening it again.
 
-        The page URL carries the secret token and goes only to the browser opener.
-        It is never returned, logged or journaled, not even when FAIRVENUE_OPEN_BROWSER
-        is off: a model that read it could approve trading by itself with a shell or
-        fetch tool, and a browser on another machine cannot reach 127.0.0.1 anyway.
+        The page URL carries a one-time launch token and goes only to the browser
+        opener. It is never returned, logged or journaled, not even when
+        FAIRVENUE_OPEN_BROWSER is off: a model that read it could approve trading by
+        itself with a shell or fetch tool, and a browser on another machine cannot
+        reach 127.0.0.1 anyway.
         """
         page = self._confirmation
         if page is None or (
@@ -656,13 +658,12 @@ class Trader:
             self.discard_browser_confirmation()
             page = ConfirmationPage(self.consent_question(), lifetime=CONFIRM_PAGE_SECONDS)
             self._confirmation = page
-        if page.decision is None:
-            # Shown again on every call that waits, in case the user closed the tab.
+            # Opened once: each opening puts the URL in a command line.
             if not self._browser(page.url):
                 self.discard_browser_confirmation()
                 raise self._unanswered(_NO_DIALOG)
-            if await page.wait(CONFIRM_WAIT_SECONDS) is None:
-                raise self._unanswered(_NO_ANSWER)
+        if page.decision is None and await page.wait(CONFIRM_WAIT_SECONDS) is None:
+            raise self._unanswered(_NO_ANSWER)
         if page.decision != "allow":
             self.discard_browser_confirmation()
             raise ToolProblem(TRADING_DECLINED)
