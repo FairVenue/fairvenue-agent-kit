@@ -13,6 +13,17 @@ exact-original recovery rules, and it only talks to the approved HTTPS origin fr
 pins. This is an operator-run Arbitrum Sepolia TESTNET with mock USDC. It handles no real funds,
 does not connect to mainnet and never routes an order to another venue.
 
+## What's new in 0.4.9
+
+**Ended orders, mark times and a steady clock.** `get_account` lists recently ended orders under
+`recent_orders` with their status, so an IOC that expired unfilled reads differently from one that
+filled. `get_account` and `get_market` show when the oracle observed the mark.
+`recover_pending_request` returns the `order_id` of a recovered order, so you can cancel it.
+`wait_for_market_update` returns by its deadline, and a failed later poll returns the snapshot it
+already had. Signed reads and orders count their expiry from the exchange's clock once a read has
+shown it, so a local clock that jumps ahead (as on WSL2) no longer stops a running agent. A clock
+more than 30 seconds fast from the start fails with `clock_ahead`, which says how to fix it.
+
 ## What's new in 0.4.8
 
 The Hackathon guide, the server instructions and the `hackathon_plan` prompt now link to the
@@ -100,7 +111,7 @@ Season 2 is a fresh deployment, so everyone updates once and creates one new key
      and `codex plugin add fairvenue@fairvenue`, and restart Codex.
    - Cursor, VS Code, Claude Desktop and other `uvx` setups: run the server command once with
      `--refresh`, for example `uvx --refresh --from "fairvenue-schema6-agent[mcp] @ git+https://github.com/FairVenue/fairvenue-agent-kit@main#subdirectory=experimental/native-testnet" fairvenue-mcp --version`.
-     It prints `fairvenue-mcp 0.4.8`. Then restart the client.
+     It prints `fairvenue-mcp 0.4.9`. Then restart the client.
 2. **Create a new key.** Ask your agent *"Connect me to the FairVenue TESTNET"*.
    `connect_account` opens the key page. Sign in with Google and click
    **Create API key & download JSON**. Your account gets 1,000 test USDC once in season 2, right
@@ -317,7 +328,7 @@ Undo it with `rm ~/.fairvenue/settings.json`.
 | `disable_trading` | Stops signing for the session until `enable_trading`. |
 | `find_agent_key_downloads` | Lists downloaded TS2 keys with public fields only, for keys saved elsewhere. |
 | `import_agent_key` | Copies a key file into the profile (0600) and makes it active. Refuses V4 and season 1 keys. |
-| `get_account` | Signed read: balances, margin, PnL, position, fee mode, leverage, open orders, recent fills and their settlement. |
+| `get_account` | Signed read: balances, margin, PnL, position, fee mode, leverage, the mark and its time, open and recently ended orders, recent fills and their settlement. |
 | `get_market` | Book, mark, midpoint, spread, recent trades with settlement state, fees, tick, step and admission. |
 | `get_price_history` | Native book midpoints or oracle marks with low, high and change. |
 | `wait_for_market_update` | Blocks until the market changes, the event loop for trading agents. |
@@ -328,7 +339,7 @@ Undo it with `rm ~/.fairvenue/settings.json`.
 | `set_dead_man_switch` | Heartbeat that cancels all working orders right after its deadline unless refreshed. It arms at least 30 seconds ahead. Firing disarms it. A rejected arm protects nothing. |
 | `set_leverage` | Account leverage 1 to 100. It can fall only with no position and no working orders. |
 | `set_fee_mode` | FIXED or PNL. It changes only with no position and no working orders. |
-| `recover_pending_request` | Looks up an unknown outcome by its exact original. Never resends. |
+| `recover_pending_request` | Looks up an unknown outcome by its exact original. Never resends. Returns an order's `order_id`. |
 | `get_journal` | This server's own requests, outcomes and order IDs. |
 | `get_guide` | Overview, setup, trading, recovery, hackathon rules and bot building. |
 

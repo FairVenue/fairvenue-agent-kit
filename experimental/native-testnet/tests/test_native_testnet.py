@@ -228,7 +228,8 @@ class NativeFixture:
             assert {key: value[key] for key in ts2.PINS} == ts2.PINS
             assert value["account_key"] == self.grant["material"]["account_key"]
             now = int(time.time() * 1000)
-            assert now < int(value["expires_at_ms"]) <= now + 60_000
+            if not now < int(value["expires_at_ms"]) <= now + 60_000:
+                raise AgentError("unavailable")  # The server's 503 for an expiry out of window.
             message = (b"FV_TS2_READ_SIG\0" + bytes.fromhex(ts2.CONFIG_HASH[2:]) + b"\x01"
                        + (7).to_bytes(8, "big") + bytes(32)
                        + int(value["expires_at_ms"]).to_bytes(8, "big"))
@@ -493,6 +494,10 @@ class NativeTestnetTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.client._custody.read()[2], retained)
         result = await self.client.recover_original()
         self.assertEqual((result["status"], result["action"]), ("accepted", "order"))
+        # The ID the lost ACK carried, so the recovered order can be cancelled.
+        _, order_id = ts2.signing_message(ts2.PINS, ACCOUNT_KEY, self.fixture.signer.public_key,
+                                          retained["request"]["action"], self.fixture.crypto)
+        self.assertEqual(result["order_id"], order_id)
         self.assertFalse(self.client.has_pending_request())
         self.assertEqual(self.fixture.calls["admit"], 1)
         with self.assertRaises(AgentError) as caught:
@@ -652,6 +657,30 @@ class NativeTestnetTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(lifetime=lifetime), self.assertRaises(AgentError):
                 await self.client.submit(self.fixture.order(), lifetime_ms=lifetime)
         self.assertEqual(self.fixture.calls["admit"], 2)
+
+    async def test_signed_expiries_follow_the_exchange_clock(self):
+        def ahead(seconds):
+            clock = type("Clock", (), {"monotonic": staticmethod(time.monotonic),
+                                       "time": staticmethod(lambda: time.time() + seconds)})
+            return patch.object(native, "time", clock)
+
+        # Too far ahead from the start: a named, actionable error, nothing signed for trading.
+        with ahead(60), self.assertRaises(AgentError) as caught:
+            await self.client.account(with_context=False)
+        self.assertEqual(caught.exception.code, "clock_ahead")
+        # Once a read shows the exchange's clock, a later jump (WSL2) changes nothing.
+        await self.client.account(with_context=False)
+        with ahead(85):
+            await self.client.account(with_context=False)
+            await self.client.submit(self.fixture.order(time_in_force="IOC"), lifetime_ms=30_000)
+        expires = int(self.fixture.admitted()[0]["action"]["expires_at_ms"])
+        self.assertLessEqual(expires, int(time.time() * 1000) + 30_000)
+        # A stale anchor (the machine slept) costs one refused read, then local time again.
+        self.client._server_clock = (int(time.time() * 1000) - 3_600_000, time.monotonic())
+        with self.assertRaises(AgentError) as caught:
+            await self.client.account(with_context=False)
+        self.assertEqual(caught.exception.code, "unavailable")
+        await self.client.account(with_context=False)
 
     async def test_closed_admission_refuses_locally_before_signing(self):
         self.fixture.context["admission"] = {"open": False, "reasons": ["funding_owed"]}

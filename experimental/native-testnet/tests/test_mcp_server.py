@@ -384,6 +384,15 @@ class McpTraderTests(unittest.IsolatedAsyncioTestCase):
         (resting,) = account["open_orders"]
         self.assertEqual((resting["price"], resting["remaining"]), ("79990", "0.002"))
         self.assertEqual(account["fairlag_held_orders"], 1)
+        # An order that ended keeps why: here an IOC that filled in full.
+        (ended,) = account["recent_orders"]
+        self.assertEqual(
+            (ended["status"], ended["time_in_force"], ended["filled"]), ("filled", "IOC", "0.002")
+        )
+        self.assertEqual(
+            (account["mark_price"], account["mark_observed_at_ms"]),
+            ("80000.05", self.fixture.context["protocol_time_ms"]),
+        )
         soft, settled = account["recent_fills"]
         self.assertEqual((soft["price"], soft["batch"]), ("80000.2", None))
         self.assertEqual(soft["settlement"], {"state": "operator_soft"})
@@ -423,6 +432,33 @@ class McpTraderTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(
                 [(row["lineage"], row["position"]) for row in rows], [("1", "15"), ("1", "14")]
             )
+
+    async def test_wait_for_update_returns_by_its_deadline_with_the_last_snapshot(self) -> None:
+        trader = await self.ready()
+        snapshot = await trader.market()
+        reads: list[float] = []
+
+        async def market(*, max_age: float) -> Any:
+            reads.append(time.monotonic())
+            if len(reads) > 2 and fail:  # Only a later poll fails, never the first read.
+                raise ToolProblem("The public TESTNET API answered HTTP 502.")
+            return snapshot
+
+        fail = False
+        started = time.monotonic()
+        with patch.object(trader, "market", market):
+            quiet = await trader.wait_for_update(
+                timeout_seconds=1, poll_seconds=3, after_protocol_time_ms=None
+            )
+            self.assertLess(time.monotonic() - started, 1.5)
+            self.assertEqual((quiet["changed"], len(reads)), (False, 1))
+            fail = True
+            failed = await trader.wait_for_update(
+                timeout_seconds=2.5, poll_seconds=2, after_protocol_time_ms=None
+            )
+        self.assertEqual((failed["changed"], len(reads)), (False, 3))
+        self.assertIn("previous snapshot", failed["note"])
+        self.assertEqual(failed["market"]["protocol_time_ms"], quiet["market"]["protocol_time_ms"])
 
     async def test_one_signed_context_read_per_order(self) -> None:
         trader = await self.ready()
@@ -534,6 +570,16 @@ class McpTraderTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue((await restarted.setup_status())["continuity"]["pending_request"])
         recovered = await restarted.recover()
         self.assertEqual((recovered["status"], recovered["resolved"]), ("accepted", True))
+        # The lost ACK's order ID, so the recovered order can be cancelled.
+        action = self.fixture.admitted()[0]["action"]
+        _, order_id = ts2.signing_message(
+            ts2.PINS,
+            self.fixture.grant["material"]["account_key"],
+            self.fixture.signer.public_key,
+            action,
+            self.fixture.crypto,
+        )
+        self.assertEqual(recovered["order_id"], order_id)
         self.assertEqual(self.fixture.calls["admit"], 1)  # Recovery never resends.
         self.assertEqual((await restarted.recover())["status"], "nothing_pending")
 

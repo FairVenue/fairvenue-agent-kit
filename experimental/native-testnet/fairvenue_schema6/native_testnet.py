@@ -42,6 +42,9 @@ _INFO = "/api/v1/info"
 _READ = "/v1/ts2/agent/read"
 #: Browser parity: a signed account read is valid for 30 seconds (server cap 60 s).
 READ_LIFETIME_MS = 30_000
+#: A signed expiry must fall within about 60 s of the exchange's clock, so a
+#: 30 s lifetime fails once this machine runs more than this far ahead.
+CLOCK_AHEAD_MS = 30_000
 
 
 def _wire(value):
@@ -279,6 +282,10 @@ class NativeTestnetClient:
         self.settlement, self.config_hash = self._pins["settlement"], self._pins["config_hash"]
         self._busy, self._inflight, self._loop, self._closed = False, set(), None, False
         self._last_context = None
+        # The exchange's wall clock from the latest account read, with this
+        # machine's monotonic time then. Signed expiries follow it.
+        self._server_clock = None
+        self._clock_check = (float("-inf"), False)
         self._signer, self._post, self._market = signer, transport.post, None
         if signer in _SIGNERS:
             fail("busy")
@@ -434,7 +441,8 @@ class NativeTestnetClient:
             if with_context:
                 context = (await self._context(post, sign, self._custody.read()[1]))["context"]
             material = self._grant["material"]
-            now = int(time.time() * 1000)
+            floor = 0 if context is None else int(context["protocol_time_ms"])
+            now = self._now_ms(floor)
             expires = min(now + READ_LIFETIME_MS, int(material["expires_at_ms"]))
             if expires <= now:
                 fail("context_changed")
@@ -442,9 +450,48 @@ class NativeTestnetClient:
             message = ts2.read_signing_message(self._pins, account_key, str(expires))
             request = ts2.read_request(self._pins, account_key, material["agent_public_key"],
                                        str(expires), await sign(message), self._crypto)
-            view = ts2.view_copy(await post(_READ, request), self._pins)
+            try:
+                reply = await post(_READ, request)
+            except AgentError as error:
+                if error.code == "unavailable":
+                    if self._server_clock is None:
+                        await self._diagnose_clock(post, sign)
+                    # The monotonic clock stops while the machine sleeps, so an
+                    # anchor can be stale: the next read starts from local time.
+                    self._server_clock = None
+                raise
+            view = ts2.view_copy(reply, self._pins)
+            self._server_clock = (int(view["observed_at_ms"]), time.monotonic())
             return {"context": context, "view": view}
         return await self._operation(timeout_ms, work)
+
+    def _now_ms(self, floor_ms=0):
+        """The time a signed expiry counts from: the exchange's clock once an
+        account read has shown it, else this machine's, never below ``floor_ms``
+        (a context's protocol time). A local clock that later jumps cannot move it."""
+        if self._server_clock is None:
+            now = int(time.time() * 1000)
+        else:
+            server_ms, seen = self._server_clock
+            now = server_ms + int((time.monotonic() - seen) * 1000)
+        return max(now, floor_ms)
+
+    async def _diagnose_clock(self, post, sign):
+        """After a refused read with no exchange clock known yet: ``clock_ahead``
+        when this machine runs more than 30 s past the exchange's protocol time.
+        The context read signs a challenge, not an expiry, so it works at any
+        clock offset. At most one check per 30 s; the verdict is reused between."""
+        checked_at, ahead = self._clock_check
+        if time.monotonic() - checked_at >= CLOCK_AHEAD_MS / 1000:
+            ahead = False
+            try:
+                context = (await self._context(post, sign, self._custody.read()[1]))["context"]
+                ahead = int(time.time() * 1000) - int(context["protocol_time_ms"]) > CLOCK_AHEAD_MS
+            except AgentError:
+                pass
+            self._clock_check = (time.monotonic(), ahead)
+        if ahead:
+            fail("clock_ahead")
 
     async def snapshot(self, *, timeout_ms=15000):
         """Signed agent context: account fee mode, leverage, batch, admission, the
@@ -518,6 +565,9 @@ class NativeTestnetClient:
         request = original["request"]
         result = ts2.recovery_copy(await post("/v1/agent/recovery", request), request,
                                    ts2.request_sha256(request))
+        result["order_id"] = ts2.signing_message(self._pins, request["account_key"],
+                                                 request["agent_public_key"], request["action"],
+                                                 self._crypto)[1]
         if result["status"] in ts2.TERMINAL:
             revision,highest,stored = self._custody.read()
             if stored != original:
@@ -532,8 +582,9 @@ class NativeTestnetClient:
         rejection), ``not_placed`` (never journaled and past its own expiry, so
         nothing can admit it any more) and ``not_settled`` (its batch was voided,
         it never takes effect) clear it. ``unresolved`` retains it. The result's
-        ``reason`` is the server's fixed ``not_placed`` reason, else None. This
-        method never sends admit.
+        ``reason`` is the server's fixed ``not_placed`` reason, else None.
+        ``order_id`` is the original order's ID (to cancel it), None for other
+        actions. This method never sends admit.
         """
         async def work(post,sign,check):
             return await self._recover(post)
@@ -589,7 +640,8 @@ class NativeTestnetClient:
         """``run`` with ONE signed context read: its nonce and expiry come from it.
 
         ``action`` is a ``run`` action. The expiry is ``lifetime_ms`` after the
-        later of this machine's clock and the server's protocol time, never past
+        later of the exchange's clock (as the last account read showed it, else
+        this machine's) and the server's protocol time, never past
         the key's expiry: up to 23 hours for a resting order, 30 seconds for a
         one-shot order or account command (the browser's lifetimes). Results and
         errors are exactly those of ``run``.
@@ -599,7 +651,7 @@ class NativeTestnetClient:
             fail()
 
         def pick(snapshot):
-            now = max(int(time.time() * 1000), int(snapshot["context"]["protocol_time_ms"]))
+            now = self._now_ms(int(snapshot["context"]["protocol_time_ms"]))
             key_expiry = int(self._grant["material"]["expires_at_ms"])
             return snapshot["next_nonce"], str(min(now + lifetime_ms, key_expiry))
         return await self._operation(timeout_ms, lambda post,sign,check: self._admit(

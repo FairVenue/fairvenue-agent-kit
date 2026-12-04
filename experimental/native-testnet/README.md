@@ -130,6 +130,11 @@ Use at least 10 seconds. Admission takes about 1 to 3 seconds and then FairLag, 
 lifetime is refused or expires before the order rests. For `IOC`, `FOK` and `MARKET` orders use
 about 30 seconds: the server refuses one-shot orders that expire more than 60 seconds ahead.
 
+Expiries count from the exchange's clock once an `account()` read has shown it, so a local clock
+that jumps later (WSL2 copies the Windows clock) changes nothing. Before that they count from this
+machine's clock. If it runs more than 30 seconds fast, the read fails with `clock_ahead`. Sync the
+clock and retry: on Windows start the Windows Time service, on WSL2 run `sudo hwclock -s`.
+
 - `place` keeps its order shape: `symbol`, `side`, `order_type`, `time_in_force`, `price`,
   `quantity`, `reduce_only` and `post_only`. Price and quantity must be whole ticks and lots of the
   public market (`tick_size` and `step_size`, read once from `/api/v1/info` `native_market` for
@@ -200,7 +205,8 @@ original body, not a resend. Only the exact original's own lookup answer can ret
 `accepted` (journaled), `rejected` (journaled native rejection), `not_placed` (never journaled
 and past its own expiry, wire reason `expired_never_admitted`) or `not_settled` (its batch was
 voided, it never takes effect). The result's `reason` is the server's fixed `not_placed` reason,
-else `None`. `unresolved` stays retained. Stop and ask the operator to reconcile, never send
+else `None`. Its `order_id` is the original order's ID, so an accepted order can be cancelled
+(`None` for other actions). `unresolved` stays retained. Stop and ask the operator to reconcile, never send
 another order, invent a replacement, expire or delete the original. An advanced nonce, increased
 balance, new batch or your own clock is not evidence. Only the server's answer is. If the original
 never reached the server, the lookup answers `unresolved` until its own expiry has passed, so new

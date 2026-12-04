@@ -86,6 +86,13 @@ def utc(milliseconds: int) -> str:
     )
 
 
+def mark_time_view(observed_at_ms: int | None) -> dict[str, str | None]:
+    """When the oracle observed the mark, so two marks can be compared."""
+    if observed_at_ms is None:
+        return {"mark_observed_at": None, "mark_observed_at_ms": None}
+    return {"mark_observed_at": utc(observed_at_ms), "mark_observed_at_ms": str(observed_at_ms)}
+
+
 def settlement_view(settlement: Mapping[str, Any]) -> dict[str, Any]:
     """A trade's or fill's TS2 settlement state, with its settle transaction link."""
     state = settlement.get("state")
@@ -149,6 +156,8 @@ class Market:
     admission_open: bool
     admission_reasons: tuple[str, ...]
     config_hash: str
+    #: When the oracle observed `mark_price`; compare it before combining marks.
+    mark_observed_at_ms: int | None = None
 
     @property
     def best_bid(self) -> Level | None:
@@ -276,6 +285,7 @@ def parse_market(value: Mapping[str, Any], settlement: str) -> Market:
     }
     leverage = rules.get("default_leverage")
     mark = value.get("mark_price")
+    observed = value.get("mark_observed_at_ms")
     is_open, reasons = _admission(value.get("admission"))
     return Market(
         protocol_time_ms=uint(value.get("protocol_time_ms"), what="protocol time"),
@@ -297,6 +307,7 @@ def parse_market(value: Mapping[str, Any], settlement: str) -> Market:
         admission_open=is_open,
         admission_reasons=reasons,
         config_hash=config_hash,
+        mark_observed_at_ms=None if observed is None else uint(observed, what="mark time"),
     )
 
 
@@ -320,6 +331,7 @@ def market_view(market: Market, *, depth: int, trades: int) -> dict[str, Any]:
             "reasons": list(market.admission_reasons),
         },
         "mark_price": None if market.mark_price is None else fmt(market.mark_price),
+        **mark_time_view(market.mark_observed_at_ms),
         "best_bid": None if best_bid is None else best_bid.view(),
         "best_ask": None if best_ask is None else best_ask.view(),
         "mid_price": None if market.mid_price is None else fmt(market.mid_price),

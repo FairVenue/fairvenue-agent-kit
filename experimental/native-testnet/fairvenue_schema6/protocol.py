@@ -30,6 +30,9 @@ _MESSAGES = {
     "previous_deployment": "This key belongs to a previous testnet deployment. Create a new key.",
     "unsupported": "Order changes are not available. Cancel the order and place a new one.",
     "invalid_order": "Not sent. Use a price and amount that fit the market tick and lot size.",
+    "clock_ahead": "Refused. This machine's clock is more than 30 seconds ahead of the exchange, "
+                   "so signed requests expire too far ahead. Sync the clock and retry. On Windows, "
+                   "start the Windows Time service. On WSL2, run `sudo hwclock -s` or restart WSL.",
 }
 
 

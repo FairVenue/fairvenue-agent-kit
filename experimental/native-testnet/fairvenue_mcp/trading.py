@@ -44,6 +44,7 @@ from .market import (
     MarketDataError,
     fmt,
     history_view,
+    mark_time_view,
     market_view,
     parse_history,
     parse_market,
@@ -159,10 +160,13 @@ FAILURE_GUIDANCE = {
     "previous_deployment": profile.PREVIOUS_DEPLOYMENT,
     "nonce_reused": "The command nonce moved. Nothing was placed. Submit again.",
     "busy": "An earlier call on this key is still finishing. Retry in a few seconds.",
+    "clock_ahead": "This computer's clock is more than 30 seconds ahead of the exchange. Sync it "
+    "and retry. On Windows, start the Windows Time service. On WSL2, run `sudo hwclock -s`.",
 }
 
 RECOVERY_MEANINGS = {
-    "accepted": "The exchange journaled it (soft, operator-trusted). The original is cleared.",
+    "accepted": "The exchange journaled it (soft, operator-trusted). The original is cleared. "
+    "For an order, keep its order_id to cancel it.",
     "rejected": "The exchange refused it. Nothing executed. The original is cleared.",
     "not_placed": "It never reached the exchange journal and its expiry has passed, so it can "
     "never execute. Nothing executed. The original is cleared.",
@@ -298,10 +302,14 @@ def account_summary(context: dict[str, Any] | None, view: dict[str, Any]) -> dic
     trading: dict[str, Any] = {"open": admission["open"], "reasons": list(admission["reasons"])}
     if not admission["open"]:
         trading["explanation"] = admission_words(list(admission["reasons"]))
+    observed = market.get("mark_observed_at_ms")
     summary: dict[str, Any] = {
         "environment": "TESTNET (Arbitrum Sepolia mock tokens, no real funds)",
         "protocol": "TS2",
         "as_of": utc(int(view["observed_at_ms"])),
+        # The mark behind unrealized PnL and when the oracle observed it.
+        "mark_price": market["mark_price"],
+        **mark_time_view(None if observed is None else int(observed)),
         "trading": trading,
     }
     if context is not None:
@@ -346,11 +354,27 @@ def account_summary(context: dict[str, Any] | None, view: dict[str, Any]) -> dic
         "equity": None if unrealized is None else fmt(wallet + unrealized),
     }
     summary["position"] = position
-    open_orders, held = [], 0
+    open_orders, finished, held = [], [], 0
     for order in view["orders"]:
         if order["status"] == "pending":
             held += 1
-        elif order["status"] in ts2.OPEN_ORDER_STATUSES:
+        elif order["status"] not in ts2.OPEN_ORDER_STATUSES:
+            # Filled, canceled, expired, killed or rejected: keep why it ended.
+            finished.append(
+                {
+                    "order_id": order["order_id"],
+                    "status": order["status"],
+                    "side": order["side"],
+                    "order_type": order["order_type"],
+                    "time_in_force": order["time_in_force"],
+                    "price": order["price"],
+                    "quantity": order["quantity"],
+                    "filled": order["filled"],
+                    "admitted_at": utc(int(order["admitted_at_ms"])),
+                    "expires_at": utc(int(order["expires_at_ms"])),
+                }
+            )
+        else:
             open_orders.append(
                 {
                     "order_id": order["order_id"],
@@ -368,6 +392,7 @@ def account_summary(context: dict[str, Any] | None, view: dict[str, Any]) -> dic
                 }
             )
     summary["open_orders"] = open_orders
+    summary["recent_orders"] = finished
     summary["fairlag_held_orders"] = held
     summary["recent_fills"] = [
         {
@@ -969,21 +994,40 @@ class Trader:
         market = await self.market(max_age=0.5)
         baseline = market.fingerprint()
         changed = False
+        note = None
         while True:
             if target is not None:
                 changed = market.protocol_time_ms > target
             else:
                 changed = market.fingerprint() != baseline
             remaining = timeout_seconds - (time.monotonic() - started)
+            pause = max(poll_seconds, 2.0)
             if changed or remaining <= 0:
                 break
-            await asyncio.sleep(min(max(poll_seconds, 2.0), remaining))
-            market = await self.market(max_age=0.5)
-        return {
+            if pause >= remaining:
+                # The deadline comes before the next poll: never read past it.
+                await asyncio.sleep(remaining)
+                break
+            await asyncio.sleep(pause)
+            try:
+                market = await asyncio.wait_for(
+                    self.market(max_age=0.5),
+                    max(timeout_seconds - (time.monotonic() - started), 0.001),
+                )
+            except (TimeoutError, ToolProblem):
+                # A slow or failed later read keeps the snapshot already held.
+                note = (
+                    "The last poll failed or reached the deadline. This is the previous snapshot."
+                )
+                break
+        result: dict[str, Any] = {
             "changed": changed,
             "waited_seconds": round(time.monotonic() - started, 1),
             "market": market_view(market, depth=5, trades=5),
         }
+        if note is not None:
+            result["note"] = note
+        return result
 
     async def history(self, *, source: str, points: int) -> dict[str, Any]:
         api, settlement, _ = self._public_api()
@@ -1526,6 +1570,8 @@ class Trader:
                     status, "Unexpected status. The original stays retained."
                 ),
             }
+            if result.get("order_id"):
+                outcome["order_id"] = result["order_id"]
             if status == "unresolved":
                 outcome["guidance"] = (
                     "If this request never reached the server, the lookup resolves only once "

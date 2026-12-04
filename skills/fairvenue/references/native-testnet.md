@@ -120,6 +120,9 @@ request locally with one Ed25519 signature over its exact native bytes, retains 
 original durably and sends one admit. It does not translate a V0 or V4 envelope.
 `submit(action, lifetime_ms=...)` does the same with one signed context read: it takes the
 nonce from that read and signs an expiry `lifetime_ms` ahead, never past the key's expiry.
+Expiries count from the exchange's clock once an `account()` read has shown it, so a local clock
+that jumps later (as on WSL2) changes nothing. A clock more than 30 seconds fast before that fails
+with `clock_ahead`: sync it (Windows Time service, or `sudo hwclock -s` on WSL2) and retry.
 
 `account()` is the bot-signed account read (`/v1/ts2/agent/read`, no nonce, no order). It
 returns the signed context (fee mode, leverage, admission) and the strict view: wallet balance,
@@ -188,7 +191,8 @@ continuity database and call `recover_original()`. It performs only `/v1/agent/r
 exact retained signed original. It never sends admit again. `accepted` (journaled), `rejected`
 (journaled native rejection), `not_placed` (never journaled and past its own expiry, reason
 `expired_never_admitted`) and `not_settled` (its batch was voided, it never takes effect) clear
-it. After those, build a new request if it is still wanted. `unresolved` or corrupt custody remain
+it. The result's `order_id` names a recovered order, so an accepted one can be cancelled. After
+those, build a new request if it is still wanted. `unresolved` or corrupt custody remain
 blocked. Only the server's exact lookup answer resolves it. Your own clock, a new batch or a moved
 nonce is not evidence. Never reset, reprice, retime, resign or resend the original. Each strategy
 or process needs a dedicated key and custody. If a request was retained but never reached the
