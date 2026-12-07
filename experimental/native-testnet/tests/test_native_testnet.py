@@ -160,6 +160,7 @@ class NativeFixture:
         # validate_ts2_agent_reply): rejected or expired_never_admitted.
         self.recovery_reason = "rejected"
         self.recovery_edit = self.context_edit = self.ack_edit = self.view_edit = None
+        self.delays = {}  # path -> seconds the reply takes, past any transport timeout.
         self.market = market(self)
         self.view = view(self)
 
@@ -194,6 +195,8 @@ class NativeFixture:
 
     async def post(self, path, raw, timeout):
         assert type(raw) is bytes and len(raw) <= 8192 and 0 < timeout <= 15
+        if path in self.delays:
+            await asyncio.sleep(self.delays[path])
         self.requests.append((path, raw))
         value = json.loads(raw)
         if path == "/v1/agent/context":
@@ -504,6 +507,29 @@ class NativeTestnetTests(unittest.IsolatedAsyncioTestCase):
             await self.client.recover_original()
         self.assertEqual(caught.exception.code, "no_pending_request")
 
+    async def test_a_read_past_its_deadline_does_not_hold_the_client(self):
+        self.fixture.delays["/v1/ts2/agent/read"] = 0.5
+        with self.assertRaises(AgentError) as caught:
+            await self.client.account(with_context=False, timeout_ms=100)
+        self.assertEqual(caught.exception.code, "deadline")
+        await self.client.snapshot()
+        await asyncio.sleep(0.5)
+
+    async def test_a_signed_call_past_its_deadline_holds_the_client_until_it_ends(self):
+        self.fixture.delays["/v1/agent/admit"] = 1.0
+        with self.assertRaises(AgentError) as caught:
+            await self.client.submit(self.fixture.order(), lifetime_ms=30_000, timeout_ms=500)
+        self.assertEqual(caught.exception.code, "outcome_unknown")
+        self.assertTrue(self.client.has_pending_request())
+        with self.assertRaises(AgentError) as caught:
+            await self.client.snapshot()
+        self.assertEqual(caught.exception.code, "busy")
+        self.assertIs(type(caught.exception.retry_after_ms), int)
+        self.assertGreater(caught.exception.retry_after_ms, 0)
+        await asyncio.sleep(1.0)
+        self.assertEqual((await self.client.recover_original())["status"], "accepted")
+        self.assertEqual(self.fixture.calls["admit"], 1)
+
     async def test_unknown_or_unbound_recovery_replies_never_clear_the_original(self):
         self.fixture.refusal = lambda request: (None, None)  # 503: nothing journaled.
         with self.assertRaises(AgentError):
@@ -668,6 +694,10 @@ class NativeTestnetTests(unittest.IsolatedAsyncioTestCase):
         with ahead(60), self.assertRaises(AgentError) as caught:
             await self.client.account(with_context=False)
         self.assertEqual(caught.exception.code, "clock_ahead")
+        self.client._clock_check = (float("-inf"), None)  # The verdict is kept for 30 s.
+        with ahead(-60), self.assertRaises(AgentError) as caught:
+            await self.client.account(with_context=False)
+        self.assertEqual(caught.exception.code, "clock_behind")
         # Once a read shows the exchange's clock, a later jump (WSL2) changes nothing.
         await self.client.account(with_context=False)
         with ahead(85):

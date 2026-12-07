@@ -162,7 +162,21 @@ FAILURE_GUIDANCE = {
     "busy": "An earlier call on this key is still finishing. Retry in a few seconds.",
     "clock_ahead": "This computer's clock is more than 30 seconds ahead of the exchange. Sync it "
     "and retry. On Windows, start the Windows Time service. On WSL2, run `sudo hwclock -s`.",
+    "clock_behind": "This computer's clock is more than 30 seconds behind the exchange. Sync it "
+    "and retry. On Windows, start the Windows Time service. On WSL2, run `sudo hwclock -s`.",
 }
+
+
+def failure_guidance(error: AgentError) -> str:
+    """The guidance for one SDK failure, with the wait that a ``busy`` error gives."""
+    code: str = error.code
+    if error.retry_after_ms is not None:
+        return (
+            "An earlier call on this key is still finishing. "
+            f"Retry after {error.retry_after_ms} ms."
+        )
+    return FAILURE_GUIDANCE.get(code, code)
+
 
 RECOVERY_MEANINGS = {
     "accepted": "The exchange journaled it (soft, operator-trusted). The original is cleared. "
@@ -902,8 +916,7 @@ class Trader:
                 pending = client.has_pending_request()
             except AgentError as error:
                 raise ToolProblem(
-                    "The signed context read failed: "
-                    + FAILURE_GUIDANCE.get(error.code, error.code)
+                    "The signed context read failed: " + failure_guidance(error)
                 ) from None
             waiting = self._waiting(client)
         context, material = snapshot["context"], snapshot["public_grant"]["material"]
@@ -944,8 +957,7 @@ class Trader:
                 result = await client.account()
             except AgentError as error:
                 raise ToolProblem(
-                    "The signed account read failed: "
-                    + FAILURE_GUIDANCE.get(error.code, error.code)
+                    "The signed account read failed: " + failure_guidance(error)
                 ) from None
             waiting = self._waiting(client)
         summary = account_summary(result["context"], result["view"])
@@ -1287,8 +1299,7 @@ class Trader:
                     plan = await self._close_plan(client, quantity, max_slippage_bps)
                 except AgentError as error:
                     raise ToolProblem(
-                        "The signed account read failed: "
-                        + FAILURE_GUIDANCE.get(error.code, error.code)
+                        "The signed account read failed: " + failure_guidance(error)
                     ) from None
             return {"status": "dry_run", "signed": False, "order": plan.view}
 
@@ -1410,7 +1421,7 @@ class Trader:
             except AgentError as error:
                 raise ToolProblem(
                     "The signed account read failed: "
-                    + FAILURE_GUIDANCE.get(error.code, error.code)
+                    + failure_guidance(error)
                     + " Nothing was signed."
                 ) from None
             # Written before signing: if the journal is broken, nothing is signed, and a

@@ -31,6 +31,10 @@ itself. Call it again while it returns `waiting_for_key`. Never ask the user to 
 paste a key. Keys from TS2 season 1 or the V4 testnet are refused. Then the user creates a new
 key, nothing else.
 
+A key expires 24 hours after creation and cannot be extended. `connect_account` then opens the
+key page again. A standalone bot that runs longer swaps in a new key, with its own continuity
+database, after any pending original of the old key resolves.
+
 ## 3. Allow trading
 
 The first signed action asks the user, in a dialog or on a page in their browser. If the call

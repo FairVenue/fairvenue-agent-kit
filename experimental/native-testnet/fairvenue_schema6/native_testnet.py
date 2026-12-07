@@ -281,11 +281,14 @@ class NativeTestnetClient:
         # Exact published deployment pins, never discovered from an API response.
         self.settlement, self.config_hash = self._pins["settlement"], self._pins["config_hash"]
         self._busy, self._inflight, self._loop, self._closed = False, set(), None, False
+        # Requests of reads that passed their deadline and no longer hold the
+        # client, and when the transport ends the calls that still hold it.
+        self._released, self._fence_until = set(), 0.0
         self._last_context = None
         # The exchange's wall clock from the latest account read, with this
         # machine's monotonic time then. Signed expiries follow it.
         self._server_clock = None
-        self._clock_check = (float("-inf"), False)
+        self._clock_check = (float("-inf"), None)
         self._signer, self._post, self._market = signer, transport.post, None
         if signer in _SIGNERS:
             fail("busy")
@@ -334,9 +337,18 @@ class NativeTestnetClient:
             fail("signature_invalid")
         return pending
 
-    async def _operation(self, timeout_ms, work):
-        if self._closed or self._busy or self._inflight:
+    async def _operation(self, timeout_ms, work, *, read=False):
+        """One call at a time. A ``read`` signs no command: its request that
+        outlives the deadline has nothing to protect and does not hold the client
+        (at most 4 at once). Any other leftover request or signature does. For a
+        request, ``busy`` then carries ``retry_after_ms``, when its transport ends."""
+        if self._closed or self._busy:
             fail("busy")
+        if self._inflight:
+            # The transport then still needs a moment to end its worker.
+            left = max(0.0, self._fence_until - time.monotonic())
+            raise AgentError("busy", retry_after_ms=int(left * 1000) + 100
+                             if self._fence_until else None)
         if type(timeout_ms) is not int or not 1 <= timeout_ms <= 60000:
             fail()
         loop = asyncio.get_running_loop()
@@ -349,7 +361,7 @@ class NativeTestnetClient:
             if time.monotonic() >= deadline:
                 fail("deadline")
 
-        async def bounded(callback):
+        async def bounded(callback, ends=None):
             check()
             async def invoke():
                 result = callback()
@@ -360,19 +372,29 @@ class NativeTestnetClient:
             self._inflight.add(task)
             def done(completed):
                 self._inflight.discard(completed)
+                self._released.discard(completed)
+                if not self._inflight:
+                    self._fence_until = 0.0
                 if not completed.cancelled():
                     completed.exception()  # Consume without secret/upstream output.
             task.add_done_callback(done)
             complete, _ = await asyncio.wait({task}, timeout=max(0,deadline-time.monotonic()))
             if not complete:
-                # A still-running callback retains the signer/transport fence.
+                if read and ends is not None and len(self._released) < 4:
+                    self._inflight.discard(task)
+                    self._released.add(task)
+                elif ends is not None:
+                    self._fence_until = max(self._fence_until, ends)
+                # Otherwise a still-running callback retains the signer/transport fence.
                 fail("deadline")
             result = task.result()
             check()
             return result
 
         async def post(path, value):
-            data = await bounded(lambda:self._post(path,_wire(value),min(15,deadline-time.monotonic())))
+            timeout = min(15, deadline - time.monotonic())
+            data = await bounded(lambda:self._post(path,_wire(value),timeout),
+                                 time.monotonic() + timeout)
             return ts2.parse_json(data, 131072 if path in (_INFO, _READ) else 16384)
 
         async def sign(message):
@@ -463,7 +485,7 @@ class NativeTestnetClient:
             view = ts2.view_copy(reply, self._pins)
             self._server_clock = (int(view["observed_at_ms"]), time.monotonic())
             return {"context": context, "view": view}
-        return await self._operation(timeout_ms, work)
+        return await self._operation(timeout_ms, work, read=True)
 
     def _now_ms(self, floor_ms=0):
         """The time a signed expiry counts from: the exchange's clock once an
@@ -478,27 +500,33 @@ class NativeTestnetClient:
 
     async def _diagnose_clock(self, post, sign):
         """After a refused read with no exchange clock known yet: ``clock_ahead``
-        when this machine runs more than 30 s past the exchange's protocol time.
-        The context read signs a challenge, not an expiry, so it works at any
-        clock offset. At most one check per 30 s; the verdict is reused between."""
-        checked_at, ahead = self._clock_check
+        when this machine runs more than 30 s past the exchange's protocol time,
+        ``clock_behind`` when it runs more than 30 s before it. Protocol time
+        never passes the exchange's clock, so ``clock_behind`` is certain. The
+        context read signs a challenge, not an expiry, so it works at any clock
+        offset. At most one check per 30 s; the verdict is reused between."""
+        checked_at, verdict = self._clock_check
         if time.monotonic() - checked_at >= CLOCK_AHEAD_MS / 1000:
-            ahead = False
+            verdict = None
             try:
                 context = (await self._context(post, sign, self._custody.read()[1]))["context"]
-                ahead = int(time.time() * 1000) - int(context["protocol_time_ms"]) > CLOCK_AHEAD_MS
+                offset = int(time.time() * 1000) - int(context["protocol_time_ms"])
+                if offset > CLOCK_AHEAD_MS:
+                    verdict = "clock_ahead"
+                elif offset < -CLOCK_AHEAD_MS:
+                    verdict = "clock_behind"
             except AgentError:
                 pass
-            self._clock_check = (time.monotonic(), ahead)
-        if ahead:
-            fail("clock_ahead")
+            self._clock_check = (time.monotonic(), verdict)
+        if verdict is not None:
+            fail(verdict)
 
     async def snapshot(self, *, timeout_ms=15000):
         """Signed agent context: account fee mode, leverage, batch, admission, the
         public grant and ``next_nonce`` (the next security command nonce). No order."""
         async def work(post,sign,check):
             return await self._context(post,sign,self._custody.read()[1])
-        return await self._operation(timeout_ms,work)
+        return await self._operation(timeout_ms,work,read=True)
 
     async def _rules(self, post, fresh):
         """Tick and lot sizes of the pinned market; best prices only when fresh."""
@@ -516,7 +544,7 @@ class NativeTestnetClient:
         """The public tick and lot sizes and best prices the SDK signs orders with."""
         async def work(post,sign,check):
             return await self._rules(post,True)
-        return await self._operation(timeout_ms,work)
+        return await self._operation(timeout_ms,work,read=True)
 
     def _ts2_action(self, chosen, nonce, expires, context, rules):
         material = self._grant["material"]
@@ -588,7 +616,7 @@ class NativeTestnetClient:
         """
         async def work(post,sign,check):
             return await self._recover(post)
-        return await self._operation(timeout_ms,work)
+        return await self._operation(timeout_ms,work,read=True)
 
     def _not_placed(self, refusal, pending):
         """Definitive admit refusal of exactly the retained original.

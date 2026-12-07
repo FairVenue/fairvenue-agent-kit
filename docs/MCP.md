@@ -13,6 +13,14 @@ exact-original recovery rules, and it only talks to the approved HTTPS origin fr
 pins. This is an operator-run Arbitrum Sepolia TESTNET with mock USDC. It handles no real funds,
 does not connect to mainnet and never routes an order to another venue.
 
+## What's new in 0.4.10
+
+**No `busy` after a slow read.** A read that runs past its deadline no longer holds the key, so
+the next call goes out at once. A signed call that runs past its deadline still holds the key
+until its request ends, to keep its outcome safe. `busy` then says how many milliseconds to wait.
+A clock more than 30 seconds slow fails with `clock_behind`, which says how to fix it. The docs
+now say that bot keys expire 24 hours after creation.
+
 ## What's new in 0.4.9
 
 **Ended orders, mark times and a steady clock.** `get_account` lists recently ended orders under
@@ -112,7 +120,7 @@ Season 2 is a fresh deployment, so everyone updates once and creates one new key
      and `codex plugin add fairvenue@fairvenue`, and restart Codex.
    - Cursor, VS Code, Claude Desktop and other `uvx` setups: run the server command once with
      `--refresh`, for example `uvx --refresh --from "fairvenue-schema6-agent[mcp] @ git+https://github.com/FairVenue/fairvenue-agent-kit@main#subdirectory=experimental/native-testnet" fairvenue-mcp --version`.
-     It prints `fairvenue-mcp 0.4.9`. Then restart the client.
+     It prints `fairvenue-mcp 0.4.10`. Then restart the client.
 2. **Create a new key.** Ask your agent *"Connect me to the FairVenue TESTNET"*.
    `connect_account` opens the key page. Sign in with Google and click
    **Create API key & download JSON**. Your account gets 1,000 test USDC once in season 2, right
@@ -476,4 +484,4 @@ Read tools carry `readOnlyHint` (`get_account` too: it changes nothing). Signing
   minute per account. Public market reads are served from a short shared cache. Each order costs
   three signed calls (one context read, the admission and the exact lookup) and `get_account`
   two signed reads. Let the agent wait for market updates instead of polling.
-- Keys expire. `connect_account` notices and opens the key page again.
+- Keys expire 24 hours after creation. `connect_account` notices and opens the key page again.

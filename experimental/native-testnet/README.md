@@ -79,6 +79,10 @@ Create a dedicated owner-private (`0700`) continuity directory, separate from cr
 other strategy. Its database and fixed sidecars must survive restarts. Do not reset, copy over or
 reinitialize an established namespace.
 
+A bot key expires 24 hours after creation and cannot be extended. A bot that runs longer swaps in
+a new key with its own new continuity database. Resolve any pending original of the old key with
+`recover_original()` first.
+
 ## Start with a no-order dry run
 
 Replace the paths and `approved_api_url` only with separately installed inputs.
@@ -132,8 +136,9 @@ about 30 seconds: the server refuses one-shot orders that expire more than 60 se
 
 Expiries count from the exchange's clock once an `account()` read has shown it, so a local clock
 that jumps later (WSL2 copies the Windows clock) changes nothing. Before that they count from this
-machine's clock. If it runs more than 30 seconds fast, the read fails with `clock_ahead`. Sync the
-clock and retry: on Windows start the Windows Time service, on WSL2 run `sudo hwclock -s`.
+machine's clock. If it runs more than 30 seconds fast or slow, a refused read raises `clock_ahead`
+or `clock_behind`. Sync the clock and retry: on Windows start the Windows Time service, on WSL2
+run `sudo hwclock -s`.
 
 - `place` keeps its order shape: `symbol`, `side`, `order_type`, `time_in_force`, `price`,
   `quantity`, `reduce_only` and `post_only`. Price and quantity must be whole ticks and lots of the
@@ -164,6 +169,12 @@ While the signed context shows admission closed, `run` and `submit` sign only ca
 and, while the mark catches up (`mark_lagging`), reduce-only orders. Anything else raises
 `admission_closed` before anything is signed. `last_context()["admission"]["reasons"]` says why,
 for example `funding_owed` (only cancels work until a funding payment is applied).
+
+A client runs one call at a time, and each call raises `deadline` when its `timeout_ms` runs out.
+A read (`account()`, `snapshot()`, `market_rules()` or `recover_original()`) that passes its
+deadline no longer holds the client, so the next call goes out at once. A signed call that passes
+its deadline still holds the client until its request ends, to keep its outcome safe. A call made
+meanwhile raises `busy`. Its `retry_after_ms`, when set, says how many milliseconds to wait.
 
 ## Reading the account
 

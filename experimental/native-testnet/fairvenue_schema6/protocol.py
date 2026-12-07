@@ -33,19 +33,30 @@ _MESSAGES = {
     "clock_ahead": "Refused. This machine's clock is more than 30 seconds ahead of the exchange, "
                    "so signed requests expire too far ahead. Sync the clock and retry. On Windows, "
                    "start the Windows Time service. On WSL2, run `sudo hwclock -s` or restart WSL.",
+    "clock_behind": "Refused. This machine's clock is more than 30 seconds behind the exchange, "
+                    "so signed requests expire before they arrive. Sync the clock and retry. On "
+                    "Windows, start the Windows Time service. On WSL2, run `sudo hwclock -s` or "
+                    "restart WSL.",
+    "busy": "Not sent. This client is closed or still busy with an earlier call. Retry after "
+            "retry_after_ms when it is set.",
 }
 
 
 class AgentError(Exception):
-    """Content-free failures; never include a key, request or upstream error."""
+    """Content-free failures; never include a key, request or upstream error.
 
-    def __init__(self, code="invalid_input"):
+    ``retry_after_ms`` is set only on ``busy``, when the call that holds the
+    client has a known end.
+    """
+
+    def __init__(self, code="invalid_input", *, retry_after_ms=None):
         self.code = code if code in (
             "invalid_input", "crypto_unavailable", "context_changed", "signature_invalid",
             "activation_closed", "busy", "deadline", "unavailable", "response_invalid",
             "outcome_unknown", "no_pending_request", "nonce_reused", *NOT_PLACED,
             "rejected", *_MESSAGES,
         ) else "unavailable"
+        self.retry_after_ms = retry_after_ms if self.code == "busy" else None
         super().__init__(_MESSAGES.get(
             self.code, "Agent request refused. Keep any pending signed request before retrying."))
 

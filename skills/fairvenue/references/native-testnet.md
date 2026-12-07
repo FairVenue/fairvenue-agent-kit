@@ -39,6 +39,10 @@ its seed into model context. The SDK reads it locally. Lost private keys remain 
 schema-less key is not accepted. Create a fresh TS2 key rather than translating it. Do not create
 accounts, keys or orders automatically just because the skill was installed.
 
+A bot key expires 24 hours after creation and cannot be extended. A bot that runs longer swaps in
+a new key that the user creates the same way, with its own new continuity database. Before the
+swap, resolve any pending original of the old key with `recover_original()`.
+
 ## Install the exact SDK and independent public pins
 
 Clone `https://github.com/FairVenue/fairvenue-agent-kit`, detach at the operator-reviewed commit
@@ -121,8 +125,9 @@ original durably and sends one admit. It does not translate a V0 or V4 envelope.
 `submit(action, lifetime_ms=...)` does the same with one signed context read: it takes the
 nonce from that read and signs an expiry `lifetime_ms` ahead, never past the key's expiry.
 Expiries count from the exchange's clock once an `account()` read has shown it, so a local clock
-that jumps later (as on WSL2) changes nothing. A clock more than 30 seconds fast before that fails
-with `clock_ahead`: sync it (Windows Time service, or `sudo hwclock -s` on WSL2) and retry.
+that jumps later (as on WSL2) changes nothing. If the clock runs more than 30 seconds fast or slow
+before that, a refused read raises `clock_ahead` or `clock_behind`. Sync it (Windows Time
+service, or `sudo hwclock -s` on WSL2) and retry.
 
 `account()` is the bot-signed account read (`/v1/ts2/agent/read`, no nonce, no order). It
 returns the signed context (fee mode, leverage, admission) and the strict view: wallet balance,
@@ -185,6 +190,12 @@ refused it, for example margin or a post-only order that would cross), `invalid_
 cause first), `rate_limited` (back off, then retry) and `admission_closed` (trading or settings
 paused, retry later). No other code means "not placed". Branch on `error.code`, never on the
 message text.
+
+A client runs one call at a time, and each call raises `deadline` when its `timeout_ms` runs out.
+A read (`account()`, `snapshot()`, `market_rules()` or `recover_original()`) that passes its
+deadline no longer holds the client, so the next call goes out at once. A signed call that passes
+its deadline still holds the client until its request ends, to keep its outcome safe. A call made
+meanwhile raises `busy`. Its `retry_after_ms`, when set, says how many milliseconds to wait.
 
 After `outcome_unknown` (timeout, 5xx or an unverifiable reply), preserve the same private
 continuity database and call `recover_original()`. It performs only `/v1/agent/recovery` with the
