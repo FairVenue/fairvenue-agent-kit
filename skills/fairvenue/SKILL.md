@@ -31,9 +31,10 @@ itself. Call it again while it returns `waiting_for_key`. Never ask the user to 
 paste a key. Keys from TS2 season 1 or the V4 testnet are refused. Then the user creates a new
 key, nothing else.
 
-A key expires 24 hours after creation and cannot be extended. `connect_account` then opens the
-key page again. A standalone bot that runs longer swaps in a new key, with its own continuity
-database, after any pending original of the old key resolves.
+A bot key lasts until its `expires_at_ms`. Keys created after the 30-day web update last 30 days,
+the season maximum. A key cannot be extended. Create a new key before it expires.
+`connect_account` notices an expired key and opens the key page again. A standalone bot swaps in
+the new key, with its own continuity database, after any pending original of the old key resolves.
 
 ## 3. Allow trading
 

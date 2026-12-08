@@ -79,15 +79,18 @@ Create a dedicated owner-private (`0700`) continuity directory, separate from cr
 other strategy. Its database and fixed sidecars must survive restarts. Do not reset, copy over or
 reinitialize an established namespace.
 
-A bot key expires 24 hours after creation and cannot be extended. A bot that runs longer swaps in
-a new key with its own new continuity database. Resolve any pending original of the old key with
+A bot key lasts until its `expires_at_ms`. Keys created after the 30-day web update last 30 days,
+the season maximum. A key cannot be extended. Create a new key before it expires. The new key gets
+its own new continuity database. Resolve any pending original of the old key with
 `recover_original()` first.
 
 ## Start with a no-order dry run
 
 Replace the paths and `approved_api_url` only with separately installed inputs.
-`initialize=True` is explicit first installation. Use `False` on every restart. Construction
-validates local credentials and creates continuity, without HTTP.
+`initialize=True` is explicit first installation. Use `False` on every restart. With `False` and
+no database at `custody_path`, construction raises `custody_missing`. Restore an established
+database rather than start a new one. Construction validates local credentials and creates
+continuity, without HTTP.
 
 ```python
 import asyncio
@@ -132,7 +135,8 @@ Those bytes, the order id and the request digest match the shared TS2 JS and Rus
 that read and an expiry `lifetime_ms` ahead (23 hours at most), never past the key's expiry.
 Use at least 10 seconds. Admission takes about 1 to 3 seconds and then FairLag, so a shorter
 lifetime is refused or expires before the order rests. For `IOC`, `FOK` and `MARKET` orders use
-about 30 seconds: the server refuses one-shot orders that expire more than 60 seconds ahead.
+about 30 seconds. The server refuses one-shot orders that expire more than 60 seconds ahead, so
+`submit` refuses a longer `lifetime_ms` for them with `invalid_input` before signing.
 
 Expiries count from the exchange's clock once an `account()` read has shown it, so a local clock
 that jumps later (WSL2 copies the Windows clock) changes nothing. Before that they count from this
@@ -188,7 +192,9 @@ meanwhile raises `busy`. Its `retry_after_ms`, when set, says how many milliseco
   funding paid, position quantity and entry price (`None` before the account is funded).
 - `orders` and `fills`: the latest 64 each, prices and sizes converted from ticks and lots,
   each fill with its settlement state (`operator_soft`, `operator_sealed`, `not_settled` or
-  `controller_observed_settled` and `_final` with the settle transaction).
+  `controller_observed_settled` and `_final` with the settle transaction). `not_settled` is
+  final: the fill's batch was voided, for example on a new lineage. It never takes effect, and
+  balances do not include it.
 - `market`: tick, step, FairLag, the 20-level book and the mark. FairLag-held orders show only
   their id and `pending` status, never side, price or size.
 

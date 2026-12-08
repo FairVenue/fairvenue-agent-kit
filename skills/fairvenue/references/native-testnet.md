@@ -39,9 +39,10 @@ its seed into model context. The SDK reads it locally. Lost private keys remain 
 schema-less key is not accepted. Create a fresh TS2 key rather than translating it. Do not create
 accounts, keys or orders automatically just because the skill was installed.
 
-A bot key expires 24 hours after creation and cannot be extended. A bot that runs longer swaps in
-a new key that the user creates the same way, with its own new continuity database. Before the
-swap, resolve any pending original of the old key with `recover_original()`.
+A bot key lasts until its `expires_at_ms`. Keys created after the 30-day web update last 30 days,
+the season maximum. A key cannot be extended. Create a new key before it expires, the same way,
+with its own new continuity database. Before the swap, resolve any pending original of the old
+key with `recover_original()`.
 
 ## Install the exact SDK and independent public pins
 
@@ -79,7 +80,8 @@ reviewed pins and a new kit release, never a caller-selected server or pins from
 
 Create a dedicated private `0700` continuity directory separate from credentials, installation
 pins and any other strategy. It must survive restart. Only the very first install uses
-`initialize=True`. Use `False` thereafter. Do not recreate a missing established namespace.
+`initialize=True`. Use `False` thereafter. With `False` and no database there, the client raises
+`custody_missing`. Do not recreate a missing established namespace.
 Adapt paths only. Keep the independently approved SHA256:
 
 ```python
@@ -134,8 +136,10 @@ returns the signed context (fee mode, leverage, admission) and the strict view: 
 reserved and locked margin, realized PnL, funding paid, the position and its entry price, the
 latest 64 orders and fills as exact decimal strings with each fill's settlement state, the book
 and the mark. `history` gives the full counts. Older rows cannot be paged yet, so keep your own
-log of fills. FairLag-held orders show no side, price or size. It is soft, operator-trusted
-state. The context's `batch_number` is the open soft batch, so the settled batch on chain
+log of fills. FairLag-held orders show no side, price or size. A fill in `not_settled` is final:
+its batch was voided, for example when the exchange moved to a new lineage. It never takes effect,
+and balances do not include it. Batch numbers repeat across lineages, so match lineage and batch
+together. It is soft, operator-trusted state. The context's `batch_number` is the open soft batch, so the settled batch on chain
 usually lags it. `settled.finalized_at_block` stays `null` until the settlement's block is
 final, which can take minutes after its transaction.
 
@@ -152,6 +156,7 @@ Actions keep their shape:
   that side is empty. `expiresAtMs` is the order's lifetime: up to 23 hours for `GTC`, about 30
   seconds for one-shot orders, never past the key's expiry. The server refuses an `IOC`, `FOK` or
   `MARKET` order that expires more than 60 seconds after admission, with a plain `rejected`.
+  `submit` refuses a one-shot `lifetime_ms` above 60 seconds with `invalid_input` before signing.
   Every order carries the account's fee mode.
 - `cancel` with the 0x `order_id` from the order's ACK (`result["ack"]["order_id"]`). Cancel
   only orders that `account()` still shows open.
@@ -216,7 +221,8 @@ FairLag, so a shorter lifetime is refused or expires before the order rests.
 Bot routes are `/v1/agent/context`, `/prepare`, `/admit` and `/recovery`, and the signed account
 read `/v1/ts2/agent/read`, under the fixed approved origin. Public reads use `/api/v1/info` with
 `{"type":"native_market"}`. Its SOFT book and reference
-prices are not chain freshness, proof or external liquidity. Book depth 20 is a capacity, not a
+prices are not chain freshness, proof or external liquidity. Its `trades` are the latest 50 fills
+of any lineage, so the newest trade can be much older than the open batch. Book depth 20 is a capacity, not a
 level count: live books often show only the reference LP's 5-level wall. The mark is the oracle's
 reference price, not the book mid. The LP re-quotes on its own schedule, so the mark can sit
 outside the best bid and ask for a while. `native_book_history` is a midpoint series, not L2 depth. Do not use V0 WebSockets, market_id0
@@ -257,8 +263,10 @@ Matching and margin rules:
 - A reduce-only order larger than the position is refused, not clipped. Several reduce-only
   orders may each cover the full position, but fills never exceed it and the rest are canceled
   once it is flat.
-- An order reserves max(limit, mark) × size / leverage, fixed at admission. Raising leverage
-  does not lower that reserve, so cancel and place again. Locked position margin is size × mark /
+- An order reserves max(limit, mark) × size / leverage, fixed at admission. FIXED fee mode adds
+  the taker fee on that notional. So a bid far below the mark reserves as much as a bid at the
+  mark. A reduce-only order reserves nothing. Raising leverage does not lower that reserve, so
+  cancel and place again. Locked position margin is size × mark /
   leverage, refreshed when the account changes.
 - FIXED fee mode charges a rate on every fill. PNL mode charges only on the fill that closes a
   profitable position and nothing on a losing round trip. Fees round down to 6 decimals.

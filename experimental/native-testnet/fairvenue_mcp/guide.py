@@ -124,7 +124,10 @@ continuity directory or an imported key file: either can hold the only way to re
 whose outcome is unknown. Before switching to a new key, recover any pending request.""",
     "trading": """\
 - get_account first: balances, available margin, the position with unrealized PnL, open \
-orders, FairLag-held orders and recent fills with their settlement state.
+orders, FairLag-held orders and recent fills with their settlement state. A fill in \
+not_settled is final: its batch was voided, it never takes effect and balances do not include it.
+- An order reserves max(limit, mark) x size / leverage at admission, so a bid far below the \
+mark holds as much margin as a bid at the mark.
 - place_order takes side BUY or SELL and quantity in BTC as a decimal string. order_type \
 LIMIT needs a price in test USDC that is a whole number of ticks. The quantity must be a whole \
 number of steps (tick_size and step_size in get_market). Off-grid input is refused, never \

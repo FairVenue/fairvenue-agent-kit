@@ -580,6 +580,7 @@ class NativeTestnetTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(reason=reason), self.assertRaises(AgentError) as caught:
                 await self.run_action(self.fixture.order())
             self.assertEqual(caught.exception.code, reason)
+            self.assertIn("Nothing is pending", str(caught.exception))
             self.assertFalse(self.client.has_pending_request())
         bad = [
             lambda r: (409, not_placed(r, "rate_limited")),
@@ -595,6 +596,7 @@ class NativeTestnetTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(case=index), self.assertRaises(AgentError) as caught:
                 await self.run_action(self.fixture.order())
             self.assertEqual(caught.exception.code, "outcome_unknown")
+            self.assertIn("recover_original()", str(caught.exception))
             self.assertTrue(self.client.has_pending_request())
             self.fixture.refusal, self.fixture.recovery_status = None, "not_placed"
             self.assertEqual((await self.client.recover_original())["status"], "rejected")
@@ -682,6 +684,8 @@ class NativeTestnetTests(unittest.IsolatedAsyncioTestCase):
         for lifetime in (1_000, 23 * 60 * 60 * 1000 + 1, "60000"):
             with self.subTest(lifetime=lifetime), self.assertRaises(AgentError):
                 await self.client.submit(self.fixture.order(), lifetime_ms=lifetime)
+        with self.assertRaises(AgentError):
+            await self.client.submit(self.fixture.order(time_in_force="IOC"), lifetime_ms=60_001)
         self.assertEqual(self.fixture.calls["admit"], 2)
 
     async def test_signed_expiries_follow_the_exchange_clock(self):
@@ -774,9 +778,10 @@ class NativeTestnetTests(unittest.IsolatedAsyncioTestCase):
         missing = tempfile.mkdtemp(prefix="ts2-native-missing-")
         try:
             os.chmod(missing, 0o700)
-            with self.assertRaises(AgentError):
+            with self.assertRaises(AgentError) as caught:
                 self.fixture.client(missing, initialize=False)
-            self.assertFalse(Path(missing, "original.sqlite").exists())
+            self.assertEqual(caught.exception.code, "custody_missing")
+            self.assertEqual(os.listdir(missing), [])
         finally:
             os.rmdir(missing)
         self.client = self.fixture.client(self.directory, initialize=False)

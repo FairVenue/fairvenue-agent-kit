@@ -39,6 +39,21 @@ _MESSAGES = {
                     "restart WSL.",
     "busy": "Not sent. This client is closed or still busy with an earlier call. Retry after "
             "retry_after_ms when it is set.",
+    "rejected": "Not placed. The exchange refused the request before it took effect. Nothing is "
+                "pending. Common causes are margin, a post-only order that would cross, a "
+                "reduce-only order with nothing to reduce and a cancel of an order that is no "
+                "longer open.",
+    "invalid_request": "Not placed. The server refused the request as invalid. Nothing is "
+                       "pending. Check that the key is the current bot key.",
+    "admission_closed": "Not placed. Trading or account settings are paused right now. Nothing "
+                        "is pending. last_context() says why.",
+    "rate_limited": "Not placed. Rate limited. Nothing is pending. Wait a few seconds, then sign "
+                    "a new request.",
+    "outcome_unknown": "Outcome unknown. The signed request stays pending. Call "
+                       "recover_original() and sign nothing new until it resolves.",
+    "custody_missing": "Not started. No continuity database exists at custody_path. Use "
+                       "initialize=True once, for a new key. If a database existed before, "
+                       "restore it. It can hold a pending request.",
 }
 
 

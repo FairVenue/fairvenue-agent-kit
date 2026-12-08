@@ -35,6 +35,8 @@ PENDING_SCHEMA = "fairvenue-ts2-public-original-v1"
 #: an IOC, FOK or MARKET order and a security command 30 seconds.
 GTC_LIFETIME_MS = 23 * 60 * 60 * 1000
 ONE_SHOT_LIFETIME_MS = 30_000
+#: The server refuses a one-shot order that expires more than 60 s after admission.
+ONE_SHOT_MAX_LIFETIME_MS = 60_000
 _RIGHTS = {"order": ts2.TRADE, "set_fee_mode": ts2.TRADE, "set_leverage": ts2.TRADE,
            "cancel": ts2.CANCEL, "kill_all": ts2.CANCEL, "set_dms": ts2.DEAD_MAN_SWITCH}
 _TIME_IN_FORCE = {"GTC": 0, "IOC": 1, "FOK": 2}
@@ -149,8 +151,10 @@ class _OriginalCustody:
                 or stat.S_IMODE(directory.st_mode) != 0o700):
             fail()
         self.path, self.config = path, config
+        family = (path, path + ".lock", path + "-wal", path + "-shm", path + "-journal")
+        if not initialize and not any(os.path.lexists(name) for name in family):
+            fail("custody_missing")
         try:
-            family = (path, path + ".lock", path + "-wal", path + "-shm", path + "-journal")
             if initialize and any(os.path.lexists(name) for name in family):
                 fail()
             for name in family:
@@ -296,8 +300,9 @@ class NativeTestnetClient:
             {"api_url": self._api, "pins": self._pins, "grant": self._grant}).encode()).digest()
         try:
             self._custody = _OriginalCustody(custody_path, identity, initialize)
-        except Exception:
-            raise AgentError("unavailable") from None
+        except Exception as error:
+            missing = isinstance(error, AgentError) and error.code == "custody_missing"
+            raise AgentError("custody_missing" if missing else "unavailable") from None
         try:
             self._original()
             _SIGNERS[signer] = weakref.ref(self)
@@ -671,11 +676,14 @@ class NativeTestnetClient:
         later of the exchange's clock (as the last account read showed it, else
         this machine's) and the server's protocol time, never past
         the key's expiry: up to 23 hours for a resting order, 30 seconds for a
-        one-shot order or account command (the browser's lifetimes). Results and
-        errors are exactly those of ``run``.
+        one-shot order or account command (the browser's lifetimes). An IOC, FOK
+        or MARKET order above 60 seconds raises ``invalid_input`` before signing.
+        Results and errors are exactly those of ``run``.
         """
         chosen = _ui_action(action)
-        if type(lifetime_ms) is not int or not 1_000 < lifetime_ms <= GTC_LIFETIME_MS:
+        one_shot = chosen["type"] == "place" and chosen["order"]["time_in_force"] != "GTC"
+        limit = ONE_SHOT_MAX_LIFETIME_MS if one_shot else GTC_LIFETIME_MS
+        if type(lifetime_ms) is not int or not 1_000 < lifetime_ms <= limit:
             fail()
 
         def pick(snapshot):

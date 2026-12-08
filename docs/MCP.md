@@ -13,13 +13,24 @@ exact-original recovery rules, and it only talks to the approved HTTPS origin fr
 pins. This is an operator-run Arbitrum Sepolia TESTNET with mock USDC. It handles no real funds,
 does not connect to mainnet and never routes an order to another venue.
 
+## What's new in 0.4.11
+
+**Clearer SDK errors and longer keys.** A refused request now says that nothing is pending and
+names common causes. An unknown outcome says to call `recover_original()`. `submit` refuses an
+IOC, FOK or MARKET order with a lifetime above 60 seconds before signing, because the server
+would refuse it. A continuity database that does not exist yet fails with `custody_missing`
+instead of `unavailable`. The docs now say that a bot key lasts until its `expires_at_ms`, and
+that keys created after the 30-day web update last 30 days. They also say that a `not_settled`
+fill is final, that `get_market` trades are the latest 50 fills of any lineage and how much
+margin a resting order holds.
+
 ## What's new in 0.4.10
 
 **No `busy` after a slow read.** A read that runs past its deadline no longer holds the key, so
 the next call goes out at once. A signed call that runs past its deadline still holds the key
 until its request ends, to keep its outcome safe. `busy` then says how many milliseconds to wait.
 A clock more than 30 seconds slow fails with `clock_behind`, which says how to fix it. The docs
-now say that bot keys expire 24 hours after creation.
+now say that bot keys expire and cannot be extended.
 
 ## What's new in 0.4.9
 
@@ -120,7 +131,7 @@ Season 2 is a fresh deployment, so everyone updates once and creates one new key
      and `codex plugin add fairvenue@fairvenue`, and restart Codex.
    - Cursor, VS Code, Claude Desktop and other `uvx` setups: run the server command once with
      `--refresh`, for example `uvx --refresh --from "fairvenue-schema6-agent[mcp] @ git+https://github.com/FairVenue/fairvenue-agent-kit@main#subdirectory=experimental/native-testnet" fairvenue-mcp --version`.
-     It prints `fairvenue-mcp 0.4.10`. Then restart the client.
+     It prints `fairvenue-mcp 0.4.11`. Then restart the client.
 2. **Create a new key.** Ask your agent *"Connect me to the FairVenue TESTNET"*.
    `connect_account` opens the key page. Sign in with Google and click
    **Create API key & download JSON**. Your account gets 1,000 test USDC once in season 2, right
@@ -471,12 +482,19 @@ Read tools carry `readOnlyHint` (`get_account` too: it changes nothing). Signing
   the operator's matching engine, not by the proof.
 - `get_account` shows the latest 64 orders and fills. FairLag-held orders are counted, never
   shown. Older rows cannot be paged yet.
+- A fill in `not_settled` is final. Its batch was voided, for example when the exchange moved to
+  a new lineage. It never takes effect, and balances do not include it.
+- `get_market` trades are the latest 50 fills of any lineage, each with its lineage and
+  settlement state. A batch without fills adds no trade, so the newest trade can be hours older
+  than the open batch. Batch numbers repeat across lineages, so match lineage and batch together.
 - `get_market` depth (up to 20 levels per side) is a capacity, not a level count. Live books
   often show only the reference LP's 5-level wall.
 - The mark is the oracle's reference price, not the book mid. The LP re-quotes on its own
   schedule, so the mark can sit outside the best bid and ask for a while.
 - Self-trade prevention cancels your incoming order when its next match would be your own
   resting order. A reduce-only order larger than the position is refused, not clipped.
+- An order reserves max(limit, mark) × size / leverage at admission, plus the taker fee in FIXED
+  fee mode. A bid far below the mark holds as much margin as a bid at the mark.
 - Raising leverage does not lower the margin held by resting orders. Cancel and place them again.
 - PNL fee mode charges only on the fill that closes a profitable position.
 - Public reads and signed calls share global rate limits with every participant: about 600
@@ -484,4 +502,6 @@ Read tools carry `readOnlyHint` (`get_account` too: it changes nothing). Signing
   minute per account. Public market reads are served from a short shared cache. Each order costs
   three signed calls (one context read, the admission and the exact lookup) and `get_account`
   two signed reads. Let the agent wait for market updates instead of polling.
-- Keys expire 24 hours after creation. `connect_account` notices and opens the key page again.
+- A bot key lasts until its `expires_at_ms`. Keys created after the 30-day web update last 30
+  days, the season maximum. A key cannot be extended. Create a new key before it expires.
+  `connect_account` notices an expired key and opens the key page again.

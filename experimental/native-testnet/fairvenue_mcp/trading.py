@@ -141,8 +141,8 @@ NOT_PLACED_GUIDANCE = {
     "invalid_request": "The server refused the request as invalid. Nothing was placed. Check "
     "that the key is the current TS2 bot key.",
     "rejected": "The exchange refused it before it took effect. Nothing was placed. Typical "
-    "causes are margin, a post-only order that would cross or a reduce-only order with "
-    "nothing to reduce.",
+    "causes are margin, a post-only order that would cross, a reduce-only order with "
+    "nothing to reduce or a cancel of an order that is no longer open.",
     "admission_closed": "Trading is paused right now. Nothing was placed. Retry later.",
     "rate_limited": "Rate limited. Nothing was placed. Wait a few seconds, then retry.",
 }
