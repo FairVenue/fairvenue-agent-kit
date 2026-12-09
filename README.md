@@ -113,6 +113,9 @@ through December 12 in issues titled `[Hackathon bug]` or `[Hackathon analysis]`
 See the [official rules](https://fairvenue.xyz/hackathon/rules) and the
 [Agent Skill guide](skills/fairvenue/references/hackathon.md).
 
+Join the [FairVenue Discord](https://discord.gg/bxuM5Xets) to meet other builders and get help.
+Discord is optional; registration, rules, and results are on FairVenue.
+
 ## Native TESTNET SDK
 
 [`experimental/native-testnet`](experimental/native-testnet/README.md) provides
