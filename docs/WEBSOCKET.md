@@ -1,5 +1,8 @@
 # WebSocket
 
+**Legacy virtual simulator only.** For TS2 see [public book and executions](TS2_BOTS.md#public-book-and-executions).
+Never send a TS2 credential to the V0 endpoint.
+
 Connect to `/api/v1/ws`, optionally authenticate with a short-lived read token, then subscribe:
 
 ```json

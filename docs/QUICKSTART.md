@@ -1,5 +1,8 @@
 # API setup
 
+**Trading on the current TESTNET? [Start with TS2](TS2_BOTS.md).**
+The root package below is the legacy virtual simulator, not the native API.
+
 ## 1. Install
 
 ```bash

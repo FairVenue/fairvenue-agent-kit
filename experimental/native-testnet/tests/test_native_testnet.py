@@ -644,8 +644,26 @@ class NativeTestnetTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.fixture.calls["context"], 1)
         # An empty account (no credit yet) is a valid reply.
         self.fixture.view_edit = lambda r: r.update(
-            account={"soft": None, "settled": None, "settled_final": None}, orders=[], fills=[])
+            account={"soft": None, "settled": None, "settled_final": None}, orders=[], fills=[],
+            history=dict(r["history"], fill_count="0", order_count="0"))
         self.assertIsNone((await self.client.account())["view"]["account"])
+
+    async def test_same_position_and_price_have_distinct_stable_fill_ids(self):
+        reply = self.fixture.view
+        row = reply["fills"][0]
+        reply["fills"] = [dict(row) for _ in range(64)]
+        reply["history"].update(fill_count="64")
+        before = (await self.client.account())["view"]["fills"]
+        ids = [fill["fill_id"] for fill in before]
+        self.assertEqual(len(set(ids)), 64)
+        reply["fills"][1].update(batch_number="7", settlement={"state": "not_settled"})
+        reply["history"].update(fill_count="65", fills_truncated=True)
+        after = (await self.client.account())["view"]["fills"]
+        self.assertEqual([f["fill_id"] for f in after[1:]], ids[:-1])
+        self.assertNotIn(after[0]["fill_id"], ids)
+        reply["history"].update(fill_count="63")
+        with self.assertRaises(AgentError):
+            await self.client.account()
 
     async def test_account_read_refuses_unbound_or_malformed_views(self):
         edits = (

@@ -384,6 +384,7 @@ class McpTraderTests(unittest.IsolatedAsyncioTestCase):
         (resting,) = account["open_orders"]
         self.assertEqual((resting["price"], resting["remaining"]), ("79990", "0.002"))
         self.assertEqual(account["fairlag_held_orders"], 1)
+        self.assertEqual(account["held_order_ids"], ["0x" + "bb" * 32])
         # An order that ended keeps why: here an IOC that filled in full.
         (ended,) = account["recent_orders"]
         self.assertEqual(
@@ -409,7 +410,10 @@ class McpTraderTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn(self.fixture.grant["material"]["account_key"], json.dumps(account))
         # No funded account yet.
         self.fixture.view_edit = lambda r: r.update(
-            account={"soft": None, "settled": None, "settled_final": None}, orders=[], fills=[]
+            account={"soft": None, "settled": None, "settled_final": None},
+            orders=[],
+            fills=[],
+            history=dict(r["history"], fill_count="0", order_count="0"),
         )
         empty = await trader.account()
         self.assertIsNone(empty["account"])
@@ -425,6 +429,8 @@ class McpTraderTests(unittest.IsolatedAsyncioTestCase):
         for fill in fills:
             fill.update(batch_number="7", settlement={"state": "operator_sealed"})
         sealed = (await trader.account())["recent_fills"]
+        self.assertEqual([f["fill_id"] for f in pending], [f["fill_id"] for f in sealed])
+        self.assertNotEqual(pending[0]["fill_id"], pending[1]["fill_id"])
 
         self.assertEqual(pending[0]["settlement"]["state"], "operator_soft")
         self.assertEqual(sealed[0]["settlement"]["state"], "operator_sealed")

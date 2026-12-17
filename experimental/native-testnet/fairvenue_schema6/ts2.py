@@ -871,6 +871,14 @@ def view_copy(value, pins):
                 or type(history["orders_truncated"]) is not bool
                 or type(history["fills_truncated"]) is not bool):
             fail()
+        # The account index is append-only, newest first on the wire. Rebase
+        # marks old fills void in place. Neither batch nor settlement is stable.
+        # Even identical matches at the same journal position have distinct ranks.
+        count = int(history["fill_count"])
+        if (len(fill_rows) != min(count, 64) or history["fills_truncated"] != (count > 64)):
+            fail()
+        for offset, fill in enumerate(fill_rows):
+            fill["fill_id"] = f'{fill["lineage"]}:{fill["order_id"]}:{count - offset}'
     except AgentError:
         raise AgentError("response_invalid") from None
     return {"schema": VIEW_SCHEMA, "observed_at_ms": observed,

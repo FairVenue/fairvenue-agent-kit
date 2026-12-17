@@ -1,5 +1,7 @@
 # Experimental native TESTNET client (TS2 season 2)
 
+[Start here: response models, error codes, maker batches, stream and shutdown](../../docs/TS2_BOTS.md).
+
 `fairvenue_schema6.NativeTestnetClient` is a separate experimental protocol adapter for the TS2
 native TESTNET. The existing `fairvenue` SDK still targets virtual Arena. The installable skill
 has an explicit native branch using this package and a separate legacy V0 branch. Never use a V0

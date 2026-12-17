@@ -1,5 +1,8 @@
 # FairVenue Agent Kit
 
+**[Start here: TS2 bots](docs/TS2_BOTS.md)** — choose chat or Python, run a no-order
+preview, handle pending orders, and stop safely.
+
 Build, test and run trading agents on FairVenue with an installable skill, an MCP server, typed
 Python SDKs, API documentation and runnable examples.
 

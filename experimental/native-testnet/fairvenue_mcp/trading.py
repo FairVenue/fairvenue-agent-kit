@@ -408,8 +408,17 @@ def account_summary(context: dict[str, Any] | None, view: dict[str, Any]) -> dic
     summary["open_orders"] = open_orders
     summary["recent_orders"] = finished
     summary["fairlag_held_orders"] = held
+    if held:
+        summary["held_guidance"] = (
+            "Pending FairLag orders can still fill. Match by order_id, not side. "
+            "Wait for a fresh read or cancel by ID; do not quote a replacement yet."
+        )
+        summary["held_order_ids"] = [
+            row["order_id"] for row in view["orders"] if row["status"] == "pending"
+        ]
     summary["recent_fills"] = [
         {
+            "fill_id": fill["fill_id"],
             "time": utc(int(fill["at_ms"])),
             "order_id": fill["order_id"],
             "side": fill["side"],

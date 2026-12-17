@@ -71,7 +71,7 @@ select = ["E", "F", "I", "B", "UP", "S", "RUF"]
 "experimental/native-testnet/tests/**" = ["S101", "S108"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["fairvenue", "fairvenue_mcp", "fairvenue_schema6"]
+known-first-party = ["fairvenue", "fairvenue_bot", "fairvenue_mcp", "fairvenue_schema6"]
 known-local-folder = ["test_native_testnet"]
 
 [tool.mypy]

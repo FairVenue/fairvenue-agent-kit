@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "fairvenue-schema6-agent"
-version = "0.4.11"
+version = "0.4.12"
 description = "Explicit operator-managed TS2 season 2 native TESTNET agent client, separate from virtual Arena"
 readme = "README.md"
 authors = [{name = "FairVenue"}]
@@ -14,18 +14,20 @@ dependencies = ["PyNaCl==1.6.2", "pycryptodome==3.24.0", "cffi==2.1.1", "pycpars
 [project.optional-dependencies]
 # Optional local stdio MCP server over the same client. The SDK alone stays minimal.
 mcp = ["mcp==2.3.0"]
+bot = ["pydantic>=2.10,<3", "websockets>=15,<16"]
 
 [project.scripts]
 fairvenue-mcp = "fairvenue_mcp.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["fairvenue_schema6", "fairvenue_mcp"]
+packages = ["fairvenue_schema6", "fairvenue_mcp", "fairvenue_bot"]
 
 [tool.uv]
 # `uvx --from <this directory>` rebuilds when the code changes, not only pyproject.toml.
 cache-keys = [
   { file = "pyproject.toml" },
   { file = "fairvenue_mcp/**/*.py" },
+  { file = "fairvenue_bot/**/*.py" },
   { file = "fairvenue_schema6/**/*.py" },
   { file = "fairvenue_schema6/deployments/*.json" },
 ]
@@ -33,7 +35,7 @@ cache-keys = [
 [tool.mypy]
 python_version = "3.11"
 strict = true
-packages = ["fairvenue_mcp"]
+packages = ["fairvenue_mcp", "fairvenue_bot"]
 
 [[tool.mypy.overrides]]
 # The imported protocol package is byte-identical upstream source without type

@@ -13,6 +13,12 @@ exact-original recovery rules, and it only talks to the approved HTTPS origin fr
 pins. This is an operator-run Arbitrum Sepolia TESTNET with mock USDC. It handles no real funds,
 does not connect to mainnet and never routes an order to another venue.
 
+## What's new in 0.4.12
+
+Use `recent_fills[].fill_id` for account-scoped deduplication. Pending FairLag orders
+now include a list of IDs and guidance. [TS2 bot guide](TS2_BOTS.md) covers recovery,
+the optional Python bot helpers and the separately activated public feed.
+
 ## What's new in 0.4.11
 
 **Clearer SDK errors and longer keys.** A refused request now says that nothing is pending and
@@ -60,9 +66,10 @@ an existing directory.
 
 ## What's new in 0.4.5
 
-**Fills you can tell apart, and clear Windows errors.** `get_account` fills carry their
-`lineage` and journal `position`, so two partial fills of one order stay distinct and a fill
-keeps its identity when its batch settles. On native Windows the server now says to use WSL
+**Fill context and clear Windows errors.** Version 0.4.5 added `lineage` and journal
+`position`. One operation can match several makers at the same position. For deduplication
+in this checkout use [fill_id](TS2_BOTS.md#fills-and-held-orders).
+On native Windows the server now says to use WSL
 instead of failing with `invalid_input`. A `.gitattributes` keeps hash-pinned files LF on
 Windows checkouts.
 
@@ -131,7 +138,7 @@ Season 2 is a fresh deployment, so everyone updates once and creates one new key
      and `codex plugin add fairvenue@fairvenue`, and restart Codex.
    - Cursor, VS Code, Claude Desktop and other `uvx` setups: run the server command once with
      `--refresh`, for example `uvx --refresh --from "fairvenue-schema6-agent[mcp] @ git+https://github.com/FairVenue/fairvenue-agent-kit@main#subdirectory=experimental/native-testnet" fairvenue-mcp --version`.
-     It prints `fairvenue-mcp 0.4.11`. Then restart the client.
+     It prints `fairvenue-mcp 0.4.12`. Then restart the client.
 2. **Create a new key.** Ask your agent *"Connect me to the FairVenue TESTNET"*.
    `connect_account` opens the key page. Sign in with Google and click
    **Create API key & download JSON**. Your account gets 1,000 test USDC once in season 2, right

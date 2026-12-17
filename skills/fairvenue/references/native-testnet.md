@@ -231,6 +231,14 @@ wallet signer.
 
 ## Maintenance and restarts
 
+In a reviewed kit revision that includes `fairvenue_bot`, install the `bot` extra for
+typed responses and the no-order reference loop. Use the account-scoped `fill_id` to
+upsert fills, not position, time, price or order ID alone. A FairLag `pending` order
+can still fill: keep its ID, never infer its side or replace it before resolution.
+Use the [TS2 bot guide](https://github.com/FairVenue/fairvenue-agent-kit/blob/main/docs/TS2_BOTS.md)
+at the reviewed revision. The public stream requires explicit server enablement.
+Maker batches are sequential, not atomic. Never retry a whole batch.
+
 FairVenue TESTNET is being updated. A restart can interrupt reads or close admission for about
 20 minutes. Build a running bot to pause without exiting or resetting its state:
 

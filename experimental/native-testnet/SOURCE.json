@@ -50,7 +50,7 @@
     },
     {
       "path": "fairvenue_schema6/ts2.py",
-      "sha256": "cd6a083c08982678529f66c06413ba4f8d1bf38e853b8cb79ade9a0fcd07be5a"
+      "sha256": "6754ab33018fed4dc4f16ee367a83a56aae78e0b33a2cd31dc8345f776417636"
     },
     {
       "path": "tests/fixtures/agent-commands.golden.json",
@@ -78,7 +78,7 @@
     },
     {
       "path": "tests/test_native_testnet.py",
-      "sha256": "e55d2f7b9dd5626e72c6cfa5d1824867ecedae86f1ccf2cd8a6371a355ee11d7"
+      "sha256": "2f82ab9f7425b599850af5de44948af188959568cf15c9446c705482bc7f8acc"
     },
     {
       "path": "tests/test_ts2_codec.py",
@@ -88,7 +88,7 @@
   "public_extensions": [
     {
       "path": "pyproject.toml",
-      "sha256": "3ec62bfff2c8674674b7a6120a59be46c959669f8529b93196e08fa1608e2d89"
+      "sha256": "8f24d52d393ed56b8c43d64101a5cc9355ad679f0461cf69fd0af0945a70d611"
     }
   ],
   "tests": "TS2 tests are byte-identical copies of the source tests: shared JS/Rust vector parity (order ids, signing messages, signatures, request_sha256), TS2 key files (V4 refused by name), installation pins and the client against a synthetic TS2 server. The source-closed schema6 suites test_agent.py and test_context.py are copied with package-local vector paths. The fixtures are byte-identical to verifiable-testnet/trade-settlement/fixtures and onboarding/web.",
