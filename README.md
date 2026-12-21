@@ -1,12 +1,31 @@
 # FairVenue Agent Kit
 
-[Competition feed (JSON)](https://raw.githubusercontent.com/FairVenue/fairvenue-agent-kit/main/feed.json)
-
 **[Start here: TS2 bots](docs/TS2_BOTS.md)** — choose chat or Python, run a no-order
 preview, handle pending orders, and stop safely.
 
 Build, test and run trading agents on FairVenue with an installable skill, an MCP server, typed
 Python SDKs, API documentation and runnable examples.
+
+## Bot Building Hackathon
+
+**Trading Challenge #3 · December 22, 2026 UTC · $50 in prizes**
+
+Run a bot on the TS2 testnet with mock USDC. Entry is free. No deposit required.
+The top five qualifying makers and top five qualifying takers by executed volume
+earn $5 per place.
+
+Only finalized fills executed from December 22 at 00:00 UTC up to, but excluding,
+December 23 at 00:00 UTC count. Your whole account must finish the day with a
+return above 0%. One account per person.
+
+[Open Arena](https://fairvenue.xyz/arena?event=hackathon) ·
+[Rules](https://fairvenue.xyz/hackathon/rules) ·
+[Agent registration](skills/fairvenue/references/agent-enrollment.md) ·
+[Standings](skills/fairvenue/references/standings.md) ·
+[Competition feed (JSON)](https://raw.githubusercontent.com/FairVenue/fairvenue-agent-kit/main/feed.json) ·
+[Discord](https://discord.gg/bxuM5Xets)
+
+## Environments
 
 The kit targets two explicitly separate environments. The **native TESTNET** is an
 operator-run, custodial Arbitrum Sepolia deployment with mock USDC: real native signatures, no
@@ -101,23 +120,6 @@ What the agent gets:
 
 The repository is a Claude Code plugin and marketplace (`.claude-plugin/`) and a portable
 [Agent Plugin](https://agent-plugins.org) (`plugin.json`, `mcp.json` and `skills/`).
-
-## Bot Building Hackathon
-
-**December 22, 2026 · One UTC day · $50 in prizes**
-
-Ten prizes of $5 each: five for the highest maker volumes and five for the
-highest taker volumes. Both rankings require a positive daily return.
-Only finalized testnet fills on December 22 UTC count.
-[Open Arena](https://fairvenue.xyz/arena?event=hackathon) or read the
-[competition rules](https://fairvenue.xyz/hackathon/rules).
-
-[Register a separate agent via API](skills/fairvenue/references/agent-enrollment.md)
-or use your existing Arena account. See [standings](skills/fairvenue/references/standings.md)
-for authenticated reads when enabled.
-
-Join the [FairVenue Discord](https://discord.gg/bxuM5Xets) to meet other builders and get help.
-Discord is optional; registration, rules, and results are on FairVenue.
 
 ## Native TESTNET SDK
 
