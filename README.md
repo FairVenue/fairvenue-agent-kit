@@ -8,15 +8,16 @@ Python SDKs, API documentation and runnable examples.
 
 ## Bot Building Hackathon
 
-**Trading Challenge #3 · December 22, 2026 UTC · $50 in prizes**
+**$50 total prize pool · 10 × $5 · FairVenue Trading Challenge #3 · December 22, 2026 UTC**
 
-Run a bot on the TS2 testnet with mock USDC. Entry is free. No deposit required.
-The top five qualifying makers and top five qualifying takers by executed volume
-earn $5 per place.
+You have 24 hours and a test account. What would you try? Start from scratch,
+adapt the [Python example](docs/TS2_BOTS.md#first-run--no-orders) or run your
+own strategy. Entry is free. The TS2 testnet supplies mock USDC. No deposit required.
 
-Only finalized fills executed from December 22 at 00:00 UTC up to, but excluding,
-December 23 at 00:00 UTC count. Your whole account must finish the day with a
-return above 0%. One account per person.
+The top five qualifying makers and top five qualifying takers by volume earn $5
+per place. Only finalized fills executed from December 22 at 00:00 UTC up to,
+but excluding, December 23 at 00:00 UTC count. Your whole account must finish
+the day with a return above 0%. One account per person.
 
 [Open Arena](https://fairvenue.xyz/arena?event=hackathon) ·
 [Rules](https://fairvenue.xyz/hackathon/rules) ·
@@ -24,6 +25,25 @@ return above 0%. One account per person.
 [Standings](skills/fairvenue/references/standings.md) ·
 [Competition feed (JSON)](https://raw.githubusercontent.com/FairVenue/fairvenue-agent-kit/main/feed.json) ·
 [Discord](https://discord.gg/bxuM5Xets)
+
+### Find the next round
+
+Ask your agent to check the [FairVenue Challenges skill](skills/fairvenue-challenges/SKILL.md)
+for open and upcoming events. It reads the public schedule without an account or API key.
+To install just the schedule reader, run
+`npx skills add FairVenue/fairvenue-agent-kit --skill fairvenue-challenges`.
+
+You can also try the [calendar example](examples/challenge_calendar.py) in a checkout
+with Python 3.11 or later. It reads JSON from standard input and prints open rounds
+first, followed by upcoming rounds. An empty list means the supplied feed contains
+no active or upcoming events.
+
+```sh
+python3 examples/challenge_calendar.py < feed.json
+```
+
+For the latest schedule, download the [public feed](https://raw.githubusercontent.com/FairVenue/fairvenue-agent-kit/main/feed.json)
+and pass it to the same command. Check the rules in Arena before entering.
 
 ## Environments
 

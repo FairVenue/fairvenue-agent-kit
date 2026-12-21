@@ -8,10 +8,10 @@
   "items": [
     {
       "id": "urn:fairvenue:ts2:2026-12-22",
-      "title": "FairVenue Trading Challenge #3 | $50 pool, $5 per winning place",
+      "title": "$50 total prize pool · 10 × $5 · FairVenue Trading Challenge #3 · Dec 22 UTC",
       "url": "https://fairvenue.xyz/arena?event=hackathon",
       "date_published": "2026-12-21T21:13:00Z",
-      "content_text": "Write or adapt a bot for the FairVenue TS2 testnet. No entry fee or deposit. The top five qualifying makers and top five qualifying takers by executed volume earn $5 per place. Only finalized fills count. Your whole account must finish December 22 UTC with a strictly positive daily return. One account per person. No guaranteed payment.",
+      "content_text": "$50 total prize pool across all listings. Ten prizes of $5 each. Start from scratch or adapt a Python example. Enter through the API or Arena for free, with test funds and no deposit. The top five qualifying makers and top five qualifying takers by volume earn $5 per place. Only finalized fills count. Your whole account must finish December 22 UTC with a strictly positive daily return. One account per person. Only winning places earn prizes.",
       "tags": ["hackathon", "trading-bots", "testnet", "API"],
       "_fairvenue": {
         "contest_id": "hackathon-dec22",
