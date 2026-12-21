@@ -5,6 +5,16 @@ POST `https://app.fairvenue.xyz/v1/leaderboard` with `Content-Type: application/
 and a body under 4096 bytes. No URL parameters. No trading nonce or order.
 This is a read of general testnet results, not a prize or referral report.
 
+For `hackathon-dec22` only, maker and taker rankings include only accounts with
+a positive daily return on December 22 UTC. This is evaluated before ranking
+and pagination, using the published eight-decimal `returnPct` for the day.
+For `pre-hackathon-dec22` with `period: "day"`, volumes are unfiltered by
+default; request `makerPositive` or `takerPositive` as the metric to preview
+the filter. Sign the exact metric requested. These two events' daily volume
+pages (also overall for the one-day event) include `daily_returns`, a map
+from each returned masked wallet, including `me`, to its return in percent
+as a decimal string, or null if unavailable.
+
 ## Query
 
 - Catalog: `{"type":"contests"}`. Response: `version: 1` and `contests` with

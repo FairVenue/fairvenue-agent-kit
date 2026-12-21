@@ -8,6 +8,10 @@ but not including 00:00 on December 23. TS2 uses mock USDC with no monetary valu
 - Top 5 by maker volume: $5 per place. A resting order earns volume when it fills.
 - Top 5 by taker volume: $5 per place. A fill against an existing quote earns taker volume.
 
+Both rankings require a positive daily return for the whole account on December 22 UTC.
+We compound hourly returns adjusted for deposits and withdrawals. Accounts with zero,
+negative or unavailable returns are excluded before ranking by volume.
+
 Sum price times filled quantity separately for each side. Only finalized fills
 executed during the event count. Unfilled orders do not count. The service LP
 is excluded. Results follow after the UTC day closes and trades settle.

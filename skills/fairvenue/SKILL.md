@@ -99,7 +99,8 @@ after the user declined, or when trading is switched off.
   redaction against mocks. Deliver the code, a config without secrets, the dry-run command, tests
   and stop instructions. Never promise profit or guaranteed execution.
 - **Bot Building Hackathon:** December 22, 2026 (UTC), one day. Ten $5 prizes for the top five by
-  maker volume and top five by taker volume. See [the event guide](references/hackathon.md).
+  maker volume and top five by taker volume. Both rankings require a positive daily return.
+  See [the event guide](references/hackathon.md).
 - **Legacy V0 virtual Arena:** only with an explicitly approved V0 backend and V0 credential. Use
   [references/setup.md](references/setup.md) and [references/protocol.md](references/protocol.md).
   `app.fairvenue.xyz` now runs the native TESTNET, so never send a V0 user to its key page, and

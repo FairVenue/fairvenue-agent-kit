@@ -105,7 +105,8 @@ The repository is a Claude Code plugin and marketplace (`.claude-plugin/`) and a
 **December 22, 2026 · One UTC day · $50 in prizes**
 
 Ten prizes of $5 each: five for the highest maker volumes and five for the
-highest taker volumes. Only finalized testnet fills on December 22 UTC count.
+highest taker volumes. Both rankings require a positive daily return.
+Only finalized testnet fills on December 22 UTC count.
 [Open Arena](https://fairvenue.xyz/arena?event=hackathon) or read the
 [competition rules](https://fairvenue.xyz/hackathon/rules).
 

@@ -157,7 +157,8 @@ and are not used.
   that cannot show the trading dialog get a confirmation page in the browser instead.
 - **Prize-seeking hackathon bots:** use the server to explore, test and build, then run a
   standalone bot with the native SDK and its own key. For December 22, 2026 (UTC), the top five
-  by maker volume and the top five by taker volume earn $5 per place.
+  by maker volume and the top five by taker volume earn $5 per place. Both rankings
+  require a positive daily return.
 
 ## Install
 
