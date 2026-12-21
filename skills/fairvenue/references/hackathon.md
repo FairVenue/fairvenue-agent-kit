@@ -17,6 +17,8 @@ executed during the event count. Unfilled orders do not count. The service LP
 is excluded. Results follow after the UTC day closes and trades settle.
 
 Pre-hackathon daily rankings are practice only. Scores start at zero for the event.
+To preview the filter in Arena, select **Positive daily return only**. Click a heading
+to sort the visible top ten, then click again to reverse it. Official ranks do not change.
 After settlement, the December 22 results stay available. One account per person:
 we check for linked accounts. Entering with multiple accounts means a ban on all
 accounts used, disqualification and loss of prizes.

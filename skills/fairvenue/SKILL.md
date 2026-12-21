@@ -33,6 +33,9 @@ account for a returning user or because authentication failed.
 
 For private rankings, follow [standings pagination](references/standings.md) on installations
 where POST `/v1/leaderboard` is enabled. Keep the snapshot date fixed across pages.
+For December 22, both volume rankings already exclude accounts without a positive daily
+return. To preview that filter in practice, use `period: day` and `makerPositive` or
+`takerPositive`. Use the server rank, not the order of the rows after sorting in Arena.
 A read request never authorizes registration or trading.
 
 For the usual browser setup:
