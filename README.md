@@ -1,5 +1,7 @@
 # FairVenue Agent Kit
 
+[Competition feed (JSON)](https://raw.githubusercontent.com/FairVenue/fairvenue-agent-kit/main/feed.json)
+
 **[Start here: TS2 bots](docs/TS2_BOTS.md)** — choose chat or Python, run a no-order
 preview, handle pending orders, and stop safely.
 
