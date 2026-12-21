@@ -20,6 +20,9 @@ With the `fairvenue` MCP server connected, its tools run every step below for yo
 private key import, continuity, signed context, orders and recovery. See [mcp.md](mcp.md). The
 rest of this page is the same flow in the Python SDK, for standalone bots.
 
+For a separate account without a browser, follow [API-only registration](agent-enrollment.md).
+For rankings use the [authenticated standings API](standings.md) when enabled.
+
 ## Guide the user to a new key
 
 Give the direct [native TESTNET key setup](https://app.fairvenue.xyz/?setup=api-key#native-agent-key)

@@ -1,12 +1,12 @@
 ---
 name: fairvenue
-description: Trade on FairVenue's native TESTNET (Arbitrum Sepolia mock USDC, no real funds) through the fairvenue MCP tools, installing and connecting them for the user, or build a standalone bot with the native SDK. Also covers the Bot Building Hackathon and the legacy V0 virtual Arena SDK. Never routes orders to an external exchange.
+description: Trade on FairVenue's native TESTNET (Arbitrum Sepolia mock USDC, no real funds) through the fairvenue MCP tools, register a separate bot via API, read authenticated standings, or build a standalone bot with the native SDK. Also covers the Bot Building Hackathon and the legacy V0 virtual Arena SDK. Never routes orders to an external exchange.
 ---
 
 # FairVenue
 
 FairVenue's native TESTNET runs TS2 season 2 on Arbitrum Sepolia with mock USDC. Nothing here is
-real money. Do as much as you can yourself. The user only clicks in the browser.
+real money. Do as much as you can yourself. For an API-only bot or a standings query, skip the MCP setup and use section 2.
 
 ## 1. Install or start the MCP tools
 
@@ -24,6 +24,18 @@ New tools appear after the client restarts. Ask the user to restart it, then go 
 `setup_status` shows a server older than 0.4.2, update it the same way.
 
 ## 2. Connect
+
+If the user explicitly requests a separate, API-only agent account without Google, follow
+[agent enrollment](references/agent-enrollment.md) instead of opening the MCP key page.
+Use POST `/v1/agent/enroll`, the same local signer and five timed questions. Never print a
+seed or fabricate survey answers. Finish with a no-order check. Do not register a new
+account for a returning user or because authentication failed.
+
+For private rankings, follow [standings pagination](references/standings.md) on installations
+where POST `/v1/leaderboard` is enabled. Keep the snapshot date fixed across pages.
+A read request never authorizes registration or trading.
+
+For the usual browser setup:
 
 Call `connect_account` and pass its `say_to_user` text on. It opens the key page, where the user
 signs in with Google and clicks **Create API key & download JSON**. It then picks the key up by
@@ -79,15 +91,15 @@ after the user declined, or when trading is switched off.
 
 ## Other paths
 
-- **Standalone bot** (around the clock, and what hackathon prizes need: a full UTC day of hourly
-  returns): the native SDK with its own key, in
+- **Standalone bot** (around the clock): the native SDK with its own key, in
   [references/native-testnet.md](references/native-testnet.md). `get_guide("bot")` and the
   `build_bot` prompt help. A generated bot starts in a no-order dry run. Installing this skill
   never authorizes orders, accounts, balance resets, leverage or fee changes on its own. Test
   decimals, tick and slippage bounds, nonces, partial fills, timeouts, book gaps and credential
   redaction against mocks. Deliver the code, a config without secrets, the dry-run command, tests
   and stop instructions. Never promise profit or guaranteed execution.
-- **Bot Building Hackathon:** [references/hackathon.md](references/hackathon.md).
+- **Bot Building Hackathon:** December 22, 2026 (UTC), one day. Ten $5 prizes for the top five by
+  maker volume and top five by taker volume. See [the event guide](references/hackathon.md).
 - **Legacy V0 virtual Arena:** only with an explicitly approved V0 backend and V0 credential. Use
   [references/setup.md](references/setup.md) and [references/protocol.md](references/protocol.md).
   `app.fairvenue.xyz` now runs the native TESTNET, so never send a V0 user to its key page, and

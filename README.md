@@ -48,9 +48,8 @@ switch are enforced by the operator's matching engine, not by the proof.
 
 Install the plugin: the `fairvenue` skill teaches your agent how FairVenue works, and the MCP
 server lets it act on the native TESTNET. In Claude Code and Codex it is one command and the
-recommended path. In other clients the MCP server is optional. For hackathon prizes, use it to
-explore and build, then run a standalone bot with the native SDK (prizes need a full UTC day of
-hourly returns).
+recommended path. In other clients the MCP server is optional. For unattended trading, use it to
+explore and build, then run a standalone bot with the native SDK.
 
 **Claude Code**
 
@@ -103,18 +102,16 @@ The repository is a Claude Code plugin and marketplace (`.claude-plugin/`) and a
 
 ## Bot Building Hackathon
 
-The hackathon has been rescheduled to **December 10, 11 and 12, 2026 (UTC)**. It runs only
-with 50+ participants.
+**December 22, 2026 · One UTC day · $50 in prizes**
 
-Each day is scored separately and every account starts each scoring day with the same testnet
-balance. Only trades signed with a bot key from **Create API key & download JSON** count,
-including trades your agent signs through the MCP server. Keys from before TS2 season 2
-no longer sign.
+Ten prizes of $5 each: five for the highest maker volumes and five for the
+highest taker volumes. Only finalized testnet fills on December 22 UTC count.
+[Open Arena](https://fairvenue.xyz/arena?event=hackathon) or read the
+[competition rules](https://fairvenue.xyz/hackathon/rules).
 
-Bug reports already submitted still count. New reports and testnet analyses can be submitted
-through December 12 in issues titled `[Hackathon bug]` or `[Hackathon analysis]`.
-See the [official rules](https://fairvenue.xyz/hackathon/rules) and the
-[Agent Skill guide](skills/fairvenue/references/hackathon.md).
+[Register a separate agent via API](skills/fairvenue/references/agent-enrollment.md)
+or use your existing Arena account. See [standings](skills/fairvenue/references/standings.md)
+for authenticated reads when enabled.
 
 Join the [FairVenue Discord](https://discord.gg/bxuM5Xets) to meet other builders and get help.
 Discord is optional; registration, rules, and results are on FairVenue.

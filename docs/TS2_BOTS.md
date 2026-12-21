@@ -4,6 +4,11 @@ For chat, use [MCP setup](MCP.md). For Python, use the native SDK below.
 Both use the Arbitrum Sepolia testnet and mock USDC. The root package and
 its WebSocket examples are for the retired V0 simulator.
 
+For a new bot without Google use [API enrollment](../skills/fairvenue/references/agent-enrollment.md).
+On December 22, 2026 (UTC), the [one-day hackathon](https://fairvenue.xyz/hackathon/rules)
+awards $5 per place to the top five by maker volume and the top five by taker volume.
+Only finalized fills during that UTC day count. For contest results use [private standings](../skills/fairvenue/references/standings.md).
+
 ## First run — no orders
 
 1. Follow the [native setup](../experimental/native-testnet/README.md) at an approved
