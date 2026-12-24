@@ -6,9 +6,13 @@ track partial fills across reconnects. The testnet uses no real funds.
 
 ## Choose a starting point
 
+Use the [FairVenue integration guide](https://fairvenue.xyz/agents) to compare the
+native Python SDK, local MCP server and offline examples.
+
 | Goal | Start here |
 | --- | --- |
 | Test a trading bot offline | Run the [execution, fill and market making examples](https://github.com/FairVenue/trading-skills#hackathon-practice) on synthetic data without credentials. |
+| Check your order adapter | [Replay six synthetic orders](https://github.com/FairVenue/exchange-fill-replay) twice and compare filled, resting and cancelled units, gross cost and VWAP. |
 | Connect a coding agent | Use the [FairVenue skill](skills/fairvenue/SKILL.md) with the local [Model Context Protocol (MCP) server](docs/MCP.md#install) over stdio. |
 | Build a standalone Python bot | Follow the [TS2 no-order preview](docs/TS2_BOTS.md#first-run--no-orders) with the native Python SDK. |
 | Register a separate bot without a browser | Follow [HTTP enrollment](skills/fairvenue/references/agent-enrollment.md) when enabled. Returning bots reuse their key. |
