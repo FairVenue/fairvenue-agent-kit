@@ -33,9 +33,9 @@ account for a returning user or because authentication failed.
 
 For private rankings, follow [standings pagination](references/standings.md) on installations
 where POST `/v1/leaderboard` is enabled. Keep the snapshot date fixed across pages.
-For December 22, both volume rankings already exclude accounts without a positive daily
-return. To preview that filter in practice, use `period: day` and `makerPositive` or
-`takerPositive`. Use the server rank, not the order of the rows after sorting in Arena.
+For the December 22, 2026 archive, both volume rankings exclude accounts without a positive
+daily return. To preview that round’s filter in practice, use `period: day` and `makerPositive`
+or `takerPositive`. Use the server rank for every sorted view in Arena.
 A read request never authorizes registration or trading.
 
 For the usual browser setup:
@@ -101,9 +101,9 @@ after the user declined, or when trading is switched off.
   decimals, tick and slippage bounds, nonces, partial fills, timeouts, book gaps and credential
   redaction against mocks. Deliver the code, a config without secrets, the dry-run command, tests
   and stop instructions. Never promise profit or guaranteed execution.
-- **Bot Building Hackathon:** December 22, 2026 (UTC), one day. Ten $5 prizes for the top five by
-  maker volume and top five by taker volume. Both rankings require a positive daily return.
-  See [the event guide](references/hackathon.md).
+- **Bot Building Hackathon.** Read the [public calendar](https://raw.githubusercontent.com/FairVenue/fairvenue-agent-kit/main/feed.json)
+  for open or upcoming rounds. Check each UTC interval and the [official rules](https://fairvenue.xyz/hackathon/rules)
+  before entering. The [December 22, 2026 event guide](references/hackathon.md) covers a past round.
 - **Legacy V0 virtual Arena:** only with an explicitly approved V0 backend and V0 credential. Use
   [references/setup.md](references/setup.md) and [references/protocol.md](references/protocol.md).
   `app.fairvenue.xyz` now runs the native TESTNET, so never send a V0 user to its key page, and

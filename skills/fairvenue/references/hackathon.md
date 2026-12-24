@@ -1,7 +1,9 @@
 # Bot Building Hackathon
 
-**December 22, 2026** is a single UTC day, from 00:00 on December 22 up to
-but not including 00:00 on December 23. TS2 uses mock USDC with no monetary value.
+**Past round · December 22, 2026.** This round ran from December 22 at 00:00 UTC
+until December 23 at 00:00 UTC, exclusive. TS2 uses mock USDC with no monetary value.
+Check the [public calendar](https://raw.githubusercontent.com/FairVenue/fairvenue-agent-kit/main/feed.json)
+and [official rules](https://fairvenue.xyz/hackathon/rules) for each new round.
 
 **$50 total, 10 prizes of $5 each:**
 
