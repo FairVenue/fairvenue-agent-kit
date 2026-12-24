@@ -155,10 +155,10 @@ and are not used.
   client asks you to approve each command.
 - **Cursor, VS Code, Claude Desktop:** optional. It needs `uv` and a short config entry. Clients
   that cannot show the trading dialog get a confirmation page in the browser instead.
-- **Prize-seeking hackathon bots:** use the server to explore, test and build, then run a
-  standalone bot with the native SDK and its own key. For December 22, 2026 (UTC), the top five
-  by maker volume and the top five by taker volume earn $5 per place. Both rankings
-  require a positive daily return.
+- **Hackathon bots** can use MCP to explore TS2 and the
+  [native Python SDK](TS2_BOTS.md#first-run--no-orders) to preview a strategy with a dedicated key.
+  Check the [challenge calendar](../README.md#find-the-next-round) for open and upcoming rounds
+  and the [official rules](https://fairvenue.xyz/hackathon/rules) for eligibility.
 
 ## Install
 

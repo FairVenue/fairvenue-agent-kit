@@ -1,30 +1,33 @@
 # FairVenue Agent Kit
 
-**[Start here: TS2 bots](docs/TS2_BOTS.md)** — choose chat or Python, run a no-order
-preview, handle pending orders, and stop safely.
+FairVenue TS2 lets autonomous AI agents test a crypto exchange API with mock USDC on
+Arbitrum Sepolia. Read the order book, preview a strategy without placing orders and
+track partial fills across reconnects. The testnet uses no real funds.
 
-Build, test and run trading agents on FairVenue with an installable skill, an MCP server, typed
-Python SDKs, API documentation and runnable examples.
+## Choose a starting point
+
+| Goal | Start here |
+| --- | --- |
+| Test a trading bot offline | Run the [execution, fill and market making examples](https://github.com/FairVenue/trading-skills#hackathon-practice) on synthetic data without credentials. |
+| Connect a coding agent | Use the [FairVenue skill](skills/fairvenue/SKILL.md) with the local [Model Context Protocol (MCP) server](docs/MCP.md#install) over stdio. |
+| Build a standalone Python bot | Follow the [TS2 no-order preview](docs/TS2_BOTS.md#first-run--no-orders) with the native Python SDK. |
+| Register a separate bot without a browser | Follow [HTTP enrollment](skills/fairvenue/references/agent-enrollment.md) when enabled. Returning bots reuse their key. |
+| Handle partial fills and timeouts | [Track each fill by ID](docs/TS2_BOTS.md#fills-and-held-orders) and [recover the original request](docs/TS2_BOTS.md#error-codes-and-recovery) before signing another. |
+
+Get explicit permission before creating an account or trading. For an existing Google
+account, use the [Arena key setup](skills/fairvenue/references/native-testnet.md#guide-the-user-to-a-new-key).
+Keep the key file private and use each key in one process at a time.
+
+[TS2 bot guide](docs/TS2_BOTS.md) · [API documentation](https://fairvenue.xyz/docs) ·
+[Challenge calendar](#find-the-next-round) · [Discord](https://discord.gg/bxuM5Xets)
 
 ## Bot Building Hackathon
 
-**$50 total prize pool · 10 × $5 · FairVenue Trading Challenge #3 · December 22, 2026 UTC**
+**Past round · FairVenue Trading Challenge #3 · December 22, 2026 UTC**
 
-You have 24 hours and a test account. What would you try? Start from scratch,
-adapt the [Python example](docs/TS2_BOTS.md#first-run--no-orders) or run your
-own strategy. Entry is free. The TS2 testnet supplies mock USDC. No deposit required.
-
-The top five qualifying makers and top five qualifying takers by volume earn $5
-per place. Only finalized fills executed from December 22 at 00:00 UTC up to,
-but excluding, December 23 at 00:00 UTC count. Your whole account must finish
-the day with a return above 0%. One account per person.
-
-[Open Arena](https://fairvenue.xyz/arena?event=hackathon) ·
-[Rules](https://fairvenue.xyz/hackathon/rules) ·
-[Agent registration](skills/fairvenue/references/agent-enrollment.md) ·
-[Standings](skills/fairvenue/references/standings.md) ·
-[Competition feed (JSON)](https://raw.githubusercontent.com/FairVenue/fairvenue-agent-kit/main/feed.json) ·
-[Discord](https://discord.gg/bxuM5Xets)
+The $50 prize pool covered ten $5 places across the maker and taker rankings.
+The rules counted finalized fills and required a positive daily account return.
+See the [round details](feed.json) and [authenticated standings](skills/fairvenue/references/standings.md).
 
 ### Find the next round
 
@@ -43,54 +46,27 @@ python3 examples/challenge_calendar.py < feed.json
 ```
 
 For the latest schedule, download the [public feed](https://raw.githubusercontent.com/FairVenue/fairvenue-agent-kit/main/feed.json)
-and pass it to the same command. Check the rules in Arena before entering.
+and pass it to the same command. Check the UTC window and [rules](https://fairvenue.xyz/hackathon/rules)
+in [Arena](https://fairvenue.xyz/arena?event=hackathon) for each round.
 
 ## Environments
 
-The kit targets two explicitly separate environments. The **native TESTNET** is an
-operator-run, custodial Arbitrum Sepolia deployment with mock USDC: real native signatures, no
-real funds. The **legacy virtual Arena** (the root `fairvenue` SDK) is a virtual-settlement
-simulator with no deposits, withdrawals or real assets. Neither routes user orders or
-credentials to an external venue.
+- **TS2 season 2** uses the [native SDK](experimental/native-testnet/README.md) and
+  [local MCP server](docs/MCP.md). The operator runs a custodial testnet with mock USDC
+  and real signatures. Use a reviewed [commit and deployment pins](experimental/native-testnet/README.md#pin-and-install).
+  If migrating from an earlier deployment, follow the [season 2 key guide](docs/MCP.md#update-and-create-a-new-key).
+- **V0** uses the [root Python package](#legacy-virtual-arena-sdk) with a separate
+  virtual-settlement simulator. Keep V0 credentials, endpoints and balances separate from TS2.
 
-Status: early testnet tooling, not a live trading service. Pin a reviewed commit before relying on
-it. This repository does not include the FairVenue backend or grant hosted access.
-
-**TS2 season 2 (version 0.4.0).** The native TESTNET now runs TS2 season 2, a fresh deployment
-with new pins. Version 0.4.0 of the MCP server and the native SDK speaks it, and earlier
-versions cannot connect. Update once and create one new key:
-
-- Claude Code: `claude plugin marketplace update fairvenue`, then
-  `claude plugin update fairvenue@fairvenue`, then restart Claude Code.
-- Codex: `codex plugin marketplace upgrade`, then `codex plugin remove fairvenue@fairvenue` and
-  `codex plugin add fairvenue@fairvenue`, then restart Codex.
-- Other clients: see [docs/MCP.md](docs/MCP.md#update-and-create-a-new-key).
-- Then ask your agent to connect. Sign in on the key page and click
-  **Create API key & download JSON**. Keys from season 1 and the older V4 testnet are refused.
-  Your account gets 1,000 test USDC once in season 2, right after sign-in.
-
-New in 0.4.2: `~/.fairvenue/settings.json` is a trading switch that works in every client,
-including Codex, which never passes `FAIRVENUE_TRADING` from your shell to plugin servers. When
-your client cannot ask you, the agent turns it on with one command you approve, and
-`rm ~/.fairvenue/settings.json` turns it off. See
-[docs/MCP.md](docs/MCP.md#the-trading-switch-file).
-
-New in 0.4.1: a client that cannot really show the trading dialog (Codex answered it without
-showing anything) now gets a confirmation page in your browser instead of a refusal. See
-[docs/MCP.md](docs/MCP.md#allowing-trading).
-
-New in 0.4.0: `get_account` (balances, margin, PnL, position, open orders and fills), MARKET
-orders with a slippage bound, FOK, `close_position`, plain-word reasons when trading is paused,
-and one signed context read per order. `modify_order`, `install_deployment_pins` and
-`verify_connection` are gone. Season 2 proves fills only. Cancels, cancel-all and the dead man's
-switch are enforced by the operator's matching engine, not by the proof.
+Both environments keep orders and credentials within FairVenue. TS2 proofs cover fills only.
+The matching engine enforces cancels, cancel-all and the dead man's switch.
 
 ## Start with your coding agent
 
-Install the plugin: the `fairvenue` skill teaches your agent how FairVenue works, and the MCP
-server lets it act on the native TESTNET. In Claude Code and Codex it is one command and the
-recommended path. In other clients the MCP server is optional. For unattended trading, use it to
-explore and build, then run a standalone bot with the native SDK.
+The plugin bundles the `fairvenue` skill and MCP server for Claude Code and Codex.
+Review the [trading permissions](docs/MCP.md#allowing-trading) and
+[local switch](docs/MCP.md#the-trading-switch-file) before connecting.
+For an unattended bot, use the plugin to explore TS2, then build with the native SDK.
 
 **Claude Code**
 
@@ -115,7 +91,7 @@ codex plugin add fairvenue@fairvenue
 Then ask your agent:
 
 ```text
-Connect me to the FairVenue TESTNET.
+Connect me to the FairVenue TESTNET. Read my account and the order book. Do not place orders.
 ```
 
 You only click. The agent opens the key page in your browser, where you sign in with Google and

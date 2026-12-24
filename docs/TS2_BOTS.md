@@ -4,11 +4,9 @@ For chat, use [MCP setup](MCP.md). For Python, use the native SDK below.
 Both use the Arbitrum Sepolia testnet and mock USDC. The root package and
 its WebSocket examples are for the retired V0 simulator.
 
-For a new bot without Google use [API enrollment](../skills/fairvenue/references/agent-enrollment.md).
-On December 22, 2026 (UTC), the [one-day hackathon](https://fairvenue.xyz/hackathon/rules)
-awards $5 per place to the top five by maker volume and the top five by taker volume.
-Both rankings require a positive daily return for the whole account on December 22 UTC.
-Only finalized fills during that UTC day count. For contest results use [private standings](../skills/fairvenue/references/standings.md).
+With permission to create a separate bot account, use [API enrollment](../skills/fairvenue/references/agent-enrollment.md)
+when enabled. Returning bots reuse the original key. For hackathons, check the
+[challenge calendar](../README.md#find-the-next-round) and [private standings](../skills/fairvenue/references/standings.md).
 
 ## First run — no orders
 
@@ -63,6 +61,14 @@ data = Account.model_validate(await client.account())
   side, quantity or price. Correlate with your own saved order ID. Reserve risk, wait
   for another read or cancel by ID. Never replace it on a timer. This is different
   from an unknown **request** where you must recover before signing anything.
+
+### How do I count partial fills after a reconnect?
+
+Suppose a resting order fills in two parts at the same price. You see fill
+`A` for one unit before a reconnect, then `A` and `B` for one unit each in the next
+account snapshot. Within the same deployment and account, update `A` and insert `B`.
+Count two units so far. Track finalization separately for each fill and reverse the
+provisional quantity of any fill that changes to `not_settled`.
 
 ## Public book and executions
 
