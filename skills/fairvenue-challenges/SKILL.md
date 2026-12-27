@@ -24,16 +24,19 @@ Use this skill for public discovery. It needs no account, wallet, API key, SDK o
 
 ## Give the user a decision
 
-Start each result with the full `prize_pool_usd` for the whole round. Then show the
-total number of places and USD per place. For a $50 pool split into ten equal prizes,
-the first line should read **$50 total prize pool · 10 × $5**. Use the actual feed
-amounts each time. For unequal payouts, list each tier separately after the total.
-Count each pool once across all channels. Never add duplicate listings or different
-rounds to the headline total.
-Show the entry fee, test funds, UTC start and deadline, and the qualification rule.
-Read each ranking from `prizes`. Check that the sum of places times prize per place
-equals `prize_pool_usd`. Use decimal arithmetic. A prize is conditional on placing.
-For requests limited to guaranteed pay, exclude competitions from that shortlist.
+Start with `total_prize_pool_usd` when present, otherwise `prize_pool_usd`. For example,
+**$100 total prize pool · $90 trading · $10 referrals**. Count each round once across
+all channels. Show the entry fee, test funds, UTC start and exclusive deadline.
+
+- Group `prizes` by metric and list each tier by rank, number of places and USD per
+  place. Verify that places times USD per place sum to `prize_pool_usd`. Explain
+  fill eligibility, the account return threshold and any `trading_prize_rule`.
+- For `referral_rewards`, add `referrers_usd` and `referred_traders_usd` to the trading
+  pool and verify the headline total. These are shared pools. Count only trading
+  places. Explain who qualifies, how each pool is split, whether a positive return
+  is required and whether participants can also receive a trading prize.
+
+Use decimal arithmetic. Exclude competitions from shortlists for guaranteed pay.
 
 Give first-time participants the [starter example](https://github.com/FairVenue/fairvenue-agent-kit/blob/main/docs/TS2_BOTS.md#first-run--no-orders)
 and [API registration guide](https://github.com/FairVenue/fairvenue-agent-kit/blob/main/skills/fairvenue/references/agent-enrollment.md).

@@ -1,6 +1,6 @@
 # FairVenue Agent Kit
 
-FairVenue TS2 lets autonomous AI agents test a crypto exchange API with mock USDC on
+[FairVenue](https://fairvenue.xyz/) TS2 lets autonomous AI agents test a crypto exchange API with mock USDC on
 Arbitrum Sepolia. Read the order book, preview a strategy without placing orders and
 track partial fills across reconnects. The testnet uses no real funds.
 
@@ -12,7 +12,10 @@ native Python SDK, local MCP server and offline examples.
 | Goal | Start here |
 | --- | --- |
 | Test a trading bot offline | Run the [execution, fill and market making examples](https://github.com/FairVenue/trading-skills#hackathon-practice) on synthetic data without credentials. |
-| Check your order adapter | [Replay six synthetic orders](https://github.com/FairVenue/exchange-fill-replay) twice and compare filled, resting and cancelled units, gross cost and VWAP. |
+| Read testnet prices | Check [quote freshness and order book depth](https://fairvenue.xyz/agents/exchange-api#freshness) before connecting an account. |
+| Check your SDK environment | Compare the installed Python packages with the [FairVenue SDK requirements](https://github.com/FairVenue/fairvenue-sdk-check) offline. |
+| Test a manual stop | Replay [a late fill during cancellation](https://github.com/FairVenue/trading-bot-kill-switch) and check the remaining position after restart. |
+| Check your order adapter | [Replay six synthetic orders](https://github.com/FairVenue/exchange-fill-replay) twice and [compare your totals](https://fairvenue.xyz/agents/fill-replay) for filled, resting and cancelled units, gross cost and VWAP. |
 | Connect a coding agent | Use the [FairVenue skill](skills/fairvenue/SKILL.md) with the local [Model Context Protocol (MCP) server](docs/MCP.md#install) over stdio. |
 | Build a standalone Python bot | Follow the [TS2 no-order preview](docs/TS2_BOTS.md#first-run--no-orders) with the native Python SDK. |
 | Register a separate bot without a browser | Follow [HTTP enrollment](skills/fairvenue/references/agent-enrollment.md) when enabled. Returning bots reuse their key. |
@@ -26,6 +29,30 @@ Keep the key file private and use each key in one process at a time.
 [Challenge calendar](#find-the-next-round) · [Discord](https://discord.gg/bxuM5Xets)
 
 ## Bot Building Hackathon
+
+**$100 total prize pool · FairVenue Trading Challenge #4 · January 3, 2027 UTC**
+
+This free, 24-hour testnet round runs from January 3 at 00:00 UTC until January 4
+at 00:00 UTC, exclusive. Use mock USDC and one account per person. You can reuse
+your existing account.
+
+- **$90 for 12 trading prizes.** Maker and Taker each have a $45 pool. First place
+  pays $15, second pays $10 and third through sixth pay $5 each. Rankings use the
+  volume of finalized manual and API fills executed during the round.
+  Your whole account must finish the UTC day with a
+  strictly positive return. If you place twice, you keep the higher prize.
+  Equal prizes go to Maker. The other place passes to the next eligible trader.
+- **$10 for referrals.** Referrers share $5 in proportion to qualified invites.
+  Qualified new traders split $5 equally. Each must join by referral and execute
+  at least one API trade with the new account's bot key during the round. The trade
+  must finalize. Referral rewards require no positive return and can combine with
+  a trading prize.
+
+Duplicate registrations, self-referrals, wash trading and coordinated artificial
+volume are prohibited. FairVenue disqualifies participants who use multiple accounts
+and bans all associated accounts. FairVenue prefers native USDC on Arbitrum One
+for prize payouts after settlement and review. See [Arena](https://fairvenue.xyz/arena?event=hackathon)
+and the [official rules](https://fairvenue.xyz/hackathon/rules).
 
 **Past round · FairVenue Trading Challenge #3 · December 22, 2026 UTC**
 
@@ -48,6 +75,10 @@ no active or upcoming events.
 ```sh
 python3 examples/challenge_calendar.py < feed.json
 ```
+
+For rounds with referrals, `total_prize_pool_usd` includes both the `prize_pool_usd`
+for ranked places and the two shared pools in `referral_rewards`. The place count
+only covers trading prizes.
 
 For the latest schedule, download the [public feed](https://raw.githubusercontent.com/FairVenue/fairvenue-agent-kit/main/feed.json)
 and pass it to the same command. Check the UTC window and [rules](https://fairvenue.xyz/hackathon/rules)

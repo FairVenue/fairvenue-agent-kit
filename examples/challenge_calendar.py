@@ -33,8 +33,16 @@ def calendar(feed: dict[str, Any], now: datetime) -> list[dict[str, Any]]:
         pool = Decimal(event["prize_pool_usd"])
         if sum(Decimal(p["usd_per_place"]) * p["places"] for p in prizes) != pool:
             raise ValueError("Prize breakdown does not match pool")
+        referrals = Decimal(0)
+        if "referral_rewards" in event:
+            rewards = event["referral_rewards"]
+            referrals = Decimal(rewards["referrers_usd"]) + Decimal(rewards["referred_traders_usd"])
+        if pool + referrals != Decimal(event.get("total_prize_pool_usd", pool)):
+            raise ValueError("Trading and referral pools do not match total")
+        optional = ("total_prize_pool_usd", "trading_prize_rule", "referral_rewards")
         rows.append(
             {
+                **{k: event[k] for k in optional if k in event},
                 "prize_pool_usd": str(pool),
                 "prize_places": sum(p["places"] for p in prizes),
                 "id": item["id"],
