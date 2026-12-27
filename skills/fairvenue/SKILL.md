@@ -51,19 +51,19 @@ the season maximum. A key cannot be extended. Create a new key before it expires
 `connect_account` notices an expired key and opens the key page again. A standalone bot swaps in
 the new key, with its own continuity database, after any pending original of the old key resolves.
 
-## 3. Allow trading
+## 3. Confirm testnet trading for this session
 
-The first signed action asks the user, in a dialog or on a page in their browser. If the call
-says the client could not ask, and the user asked you to trade or to set up trading, run the
-command it gives, then call again:
+Start with reads or a dry run. A signed order changes the TS2 testnet account and can fill
+against the testnet order book. It uses mock USDC on Arbitrum Sepolia.
 
-```bash
-mkdir -p ~/.fairvenue && printf '{"trading":"on"}\n' > ~/.fairvenue/settings.json && chmod 600 ~/.fairvenue/settings.json
-```
+For a requested trade, let the user approve the first signed action in the client dialog or
+on the local browser page. Only the user can approve. Respect a denial or a disabled switch.
+If the client cannot ask, keep trading paused, report the next step and continue with reads.
+Leave settings and environment variables unchanged. A trade request covers only the requested
+work. It grants no permission to enable trading across sessions.
 
-Then tell the user once that trading is now on for this computer and that
-`rm ~/.fairvenue/settings.json` turns it off. Never run it for a request that only reads data,
-after the user declined, or when trading is switched off.
+For a separate request about persistent settings, explain the
+[scope and controls](references/mcp.md#allow-trading) first. Leave that choice to the user.
 
 ## 4. Trade, check, recover
 

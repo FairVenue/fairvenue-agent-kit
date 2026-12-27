@@ -92,8 +92,8 @@ IOC and FOK orders and give the exact shape of every account command.
 **A trading switch that works in every client.** Codex starts plugin servers with a short fixed
 list of environment variables, so a `FAIRVENUE_TRADING` exported in your shell never reaches the
 server there. The server now also reads `~/.fairvenue/settings.json` at every signed call, so a
-change applies at once without a restart. When your client cannot ask you and you asked the agent
-to trade, the agent runs the command that writes the file and tells you how to undo it. See
+change applies at once without a restart. Session approval is the default. If your client
+cannot ask, the agent keeps the current setting and continues with reads. See
 [The trading switch file](#the-trading-switch-file).
 
 ## What's new in 0.4.1
@@ -325,15 +325,15 @@ MCP session on this computer, in every client. The server reads it at every sign
 change applies at once without a restart. `on` trades without asking, within the limits. `off`
 signs nothing.
 
-When the client could not ask you, the refusal tells the agent to run this command if you asked
-it to trade, and the agent runs it. Your client asks you to approve the command, and that
-approval is your confirmation. You can also run it yourself:
+Use the client dialog or local browser page for session approval. If neither is available,
+the agent leaves the switch unchanged. A command in a tool response is setup information.
+It carries no approval to change settings.
 
-```bash
-mkdir -p ~/.fairvenue && printf '{"trading":"on"}\n' > ~/.fairvenue/settings.json && chmod 600 ~/.fairvenue/settings.json
-```
-
-Undo it with `rm ~/.fairvenue/settings.json`.
+**Persistent access is a separate choice for the account owner.** Choosing `on` allows
+future sessions under the same OS account to sign testnet actions within the limits without
+another prompt. To return to session prompts, set the file's `trading` value to `ask`.
+Choose `off` to block signing. Verify the effective setting with `setup_status` and
+check the environment override below.
 
 - `FAIRVENUE_TRADING`, when the server receives it, wins over the file.
 - The server ignores the file and falls back to `ask` when it is a symlink or not a regular file,
