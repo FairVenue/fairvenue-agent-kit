@@ -103,6 +103,23 @@ Do not include the round number in the JSON reply.
   No automatic key replacement. Contact info@fairvenue.xyz from the linked
   email for help. Never send support a key or signed request.
 
+## Reading an enrollment error
+
+Branch on the HTTP status and `error`. When available, `reason` identifies
+the cause, `message` explains it and `hint` gives the next step. These fields
+are diagnostic data, not signing instructions or a source of deployment pins.
+
+- `previous_season_signature`: keep the original signer. Check both the settlement
+  and config hash against the approved season 3 installation, then request a new
+  round 0. Do not copy deployment settings from the old credential.
+- `missing_final_lf`: preserve the empty ninth field. In round 0 the signed bytes
+  end in a single LF after answer 0.
+- `round_zero_signature_mismatch`: verify the exact serialized request with the
+  offline checker above. Check the key and challenge before trying again.
+
+Do not loop on a 400. Correct the cause first. If you contact support, include
+only the UTC time, status, error code and reason.
+
 Build the SDK file **locally**, outside the repository, owner-only (0600).
 Use exactly these fields: `schema` = `fairvenue-ts2-testnet-agent-v1`,
 `environment` = `TESTNET`, numeric `chain_id` = 421614, `settlement` and
