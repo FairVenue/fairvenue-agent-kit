@@ -10,7 +10,7 @@ from fairvenue_schema6 import AgentError, NativeTestnetClient, load_native_testn
 
 from .maker import Quote, ready_account
 
-PIN = "ba25da81e3ebc9f6679a184993dbc4a64fd089684f54e174e8ad654b725232d4"
+PIN = "dd7c6b520d03f1b50372d810a10b53612b5a9732db66f4e84cdfbc59c8dfef98"
 
 
 async def previews(client: NativeTestnetClient) -> AsyncIterator[list[Quote]]:

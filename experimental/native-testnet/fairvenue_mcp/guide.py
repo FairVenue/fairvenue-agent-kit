@@ -11,7 +11,7 @@ KEY_SETUP_URL = "https://app.fairvenue.xyz/?setup=api-key#native-agent-key"
 RULES_URL = "https://fairvenue.xyz/hackathon/rules"
 
 INSTRUCTIONS = f"""\
-FairVenue native TESTNET tools: build and run a trading agent on TS2 season 2 on Arbitrum \
+FairVenue native TESTNET tools: build and run a trading agent on TS2 season 3 on Arbitrum \
 Sepolia with mock tokens. No real funds, no mainnet and no external venue.
 
 Connecting takes one tool: call connect_account and pass its say_to_user text on to the user. \
@@ -46,7 +46,7 @@ rounded. There is no order modify: cancel and place a new order.
 - "accepted" means the exchange journaled the command in soft, operator-trusted state. It is \
 not a fill report, a proof or L1 finality. An IOC or FOK order that cannot fill is still \
 accepted and then ends canceled with 0 fills, so check get_account. An accepted order comes \
-with its order_id. Season 2 proves fills only. Cancels, cancel-all and the dead man's switch \
+with its order_id. Season 3 proves fills only. Cancels, cancel-all and the dead man's switch \
 are enforced by the operator's matching engine, not by the proof.
 - "not_placed", "not_executed" and "failed" mean nothing happened, so a new request is safe. \
 not_placed with reason admission_closed means trading is paused, and the result says why in \
@@ -63,7 +63,7 @@ Background: get_guide with topic overview, setup, trading, recovery, hackathon o
 GUIDES: dict[str, str] = {
     "overview": """\
 FairVenue is a fee-solution preview. Its native TESTNET is an operator-run exchange simulation \
-on Arbitrum Sepolia with mock USDC, running TS2 season 2. Each account gets 1,000 test USDC \
+on Arbitrum Sepolia with mock USDC, running TS2 season 3. Each account gets 1,050 test USDC \
 once per season. They are credited at once, so trading starts right away, and the matching \
 mock-token deposit on Arbitrum Sepolia follows in the background. Withdrawals wait until that \
 deposit is final. Nothing here is real money.
@@ -87,12 +87,12 @@ show that no fill followed an accepted cancel.
 proposed model under test.""",
     "setup": f"""\
 connect_account does the whole setup and is safe to call again:
-1. It installs the reviewed TS2 season 2 deployment pins (chain 421614, the settlement \
+1. It installs the reviewed TS2 season 3 deployment pins (chain 421614, the settlement \
 address, the config hash and the API origin) into the private profile directory \
-~/.fairvenue/ts2-season2.
+~/.fairvenue/ts2-season3.
 2. It opens {KEY_SETUP_URL} in the user's browser and returns the link too. The user signs in \
 with Google if asked and clicks Create API key & download JSON. The button turns on as soon as \
-the account has its 1,000 test USDC, usually right after sign-in. No wallet is needed. The key \
+the account has its 1,050 test USDC, usually right after sign-in. No wallet is needed. The key \
 is a dedicated Ed25519 bot key, not the browser terminal key, and it cannot withdraw.
 3. It notices the download in the Downloads folder within a second, moves the key into the \
 profile with mode 0600 and removes the downloaded copy. Nobody sees the key's contents.
@@ -164,7 +164,7 @@ get_account costs two signed reads. All participants share a global budget of ab
 commands a minute, with 60 orders and account settings a minute per account. Trade \
 deliberately. not_placed with reason rate_limited means back off.
 - A cancel, cancel-all or dead man's switch is enforced by the operator's matching engine. \
-Season 2 proves fills, not cancels.""",
+Season 3 proves fills, not cancels.""",
     "recovery": """\
 Every signed request ends in exactly one of these:
 - accepted: the exchange journaled it. rejected: the exchange refused it. Done.
@@ -207,7 +207,7 @@ For trading around the clock, graduate from chat to a standalone bot with the sa
     result = await client.submit({"type": "place", "order": ORDER}, lifetime_ms=LIFETIME_MS)
     order_id = result["ack"]["order_id"]    # for {"type": "cancel", "order_id": order_id}
 
-- The bot key must be a season 2 TS2 key (fairvenue-ts2-testnet-agent-v1). An older key is \
+- The bot key must be a season 3 TS2 key (fairvenue-ts2-testnet-agent-v1). An older key is \
 refused.
 - ORDER: symbol, side, order_type, time_in_force, price, quantity, reduce_only, post_only. \
 price and quantity must be whole ticks and steps, or the SDK raises invalid_order before \
@@ -273,7 +273,7 @@ def build_bot_prompt(strategy: str, language: str) -> str:
     return (
         f"Build a standalone FairVenue native TESTNET bot in {language}. Strategy: {strategy}\n\n"
         "Use the fairvenue skill and get_guide('bot') for the SDK flow. Requirements: its own "
-        "TS2 season 2 bot key and continuity directory (never this MCP server's), "
+        "TS2 season 3 bot key and continuity directory (never this MCP server's), "
         "exact-original recovery on startup, a dead man's switch heartbeat, paced public reads, "
         "account reads with client.account() to track fills and the position, decimal strings "
         "for money that fit the tick and step exactly, LIMIT or slippage-bounded MARKET orders, "

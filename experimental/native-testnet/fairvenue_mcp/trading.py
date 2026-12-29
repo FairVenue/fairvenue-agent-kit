@@ -77,7 +77,7 @@ CONFIRM_PAGE_SECONDS = 600.0
 
 ACCOUNT_NOTE = (
     "get_account shows balances, margin, the position, open orders and recent fills with their "
-    "settlement state. It is soft, operator-trusted state. Season 2 proves fills only. Cancels, "
+    "settlement state. It is soft, operator-trusted state. Season 3 proves fills only. Cancels, "
     "cancel-all and the dead man's switch are enforced by the operator, not by the proof."
 )
 TRADING_FORCED_OFF = (
@@ -335,7 +335,7 @@ def account_summary(context: dict[str, Any] | None, view: dict[str, Any]) -> dic
     if soft is None:
         summary["account"] = None
         summary["note"] = (
-            "No funded account yet. The 1,000 test USDC are credited right after the user signs "
+            "No funded account yet. The 1,050 test USDC are credited right after the user signs "
             "in on the key page."
         )
         return summary
@@ -736,12 +736,19 @@ class Trader:
         retired = [
             {
                 "path": str(path),
-                "note": f"The retired {name} profile is kept untouched. Its keys cannot sign on "
-                "TS2 season 2 and its requests cannot be recovered here. Create a new bot key.",
+                "note": f"The {name} profile is kept untouched. Its grants and pending requests "
+                "belong to that deployment. "
+                + (
+                    "Standalone agents can sign a new enrollment challenge with the same key. "
+                    "Google accounts need a new grant."
+                    if name == "TS2 season 2"
+                    else "Create a new bot key."
+                ),
             }
             for name, path in (
                 ("V4 testnet", Path(os.path.expanduser(LEGACY_V4_HOME))),
                 ("TS2 season 1", Path(os.path.expanduser(TS2_SEASON1_HOME))),
+                ("TS2 season 2", Path(os.path.expanduser("~/.fairvenue/ts2-season2"))),
             )
             if path != self.config.home and path.is_dir()
         ]
@@ -868,7 +875,7 @@ class Trader:
                 "link": setup_url,
                 "browser_opened": opened,
                 "say_to_user": f"{where} Sign in with Google if asked, then click Create API key "
-                "& download JSON. The button turns on as soon as your account has its 1,000 test "
+                "& download JSON. The button turns on as soon as your account has its 1,050 test "
                 "USDC, usually right after sign-in. I pick the key up automatically from your "
                 "Downloads folder. Keys from an earlier testnet season no longer work, so create "
                 "a new one.",

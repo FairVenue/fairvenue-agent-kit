@@ -2,8 +2,8 @@
   "schema": "fairvenue-ts2-testnet-installation-v1",
   "environment": "TESTNET",
   "chain_id": 421614,
-  "settlement": "0xfd5e17a1a722e0890669aa8c71a024ea4e4277bd",
-  "config_hash": "0x416ca6d7eeae85857f387b55e829052eb6474065874774f299e09c0484364bbd",
+  "settlement": "0x17f70948a06e8e203d247f811fbb0efd2e3f74c2",
+  "config_hash": "0xade042f0f9feeb8877594db23113dee1becca579dee4622debea8b89949c35fd",
   "api_namespace": "/v1",
   "api_url": "https://app.fairvenue.xyz/"
 }

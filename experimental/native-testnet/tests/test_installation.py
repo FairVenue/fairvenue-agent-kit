@@ -14,7 +14,7 @@ from test_native_credentials import API_URL, fixture, write
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "fairvenue_schema6" / module.PACKAGED
-PUBLIC_SHA = "ba25da81e3ebc9f6679a184993dbc4a64fd089684f54e174e8ad654b725232d4"
+PUBLIC_SHA = "dd7c6b520d03f1b50372d810a10b53612b5a9732db66f4e84cdfbc59c8dfef98"
 #: TS2 season 1, now another deployment: its pins never install.
 SEASON1 = {"settlement": "0x3beb98f3ab27d3ac9595e28a3ca03e016fb2745b",
            "config_hash": "0x6a72cb1998229bcd0d5ce8ea8bbeb0d6c294ee51a385f08208fe3439b58d8d91"}
@@ -38,9 +38,9 @@ class InstallationTests(unittest.TestCase):
                 installed = self.load(path, PUBLIC_SHA)
             self.assertEqual(installed.api_url, "https://app.fairvenue.xyz/")
             self.assertEqual(installed.policy, ts2.PINS)
-            self.assertEqual(installed.settlement, "0xfd5e17a1a722e0890669aa8c71a024ea4e4277bd")
+            self.assertEqual(installed.settlement, "0x17f70948a06e8e203d247f811fbb0efd2e3f74c2")
             self.assertEqual(installed.config_hash,
-                             "0x416ca6d7eeae85857f387b55e829052eb6474065874774f299e09c0484364bbd")
+                             "0xade042f0f9feeb8877594db23113dee1becca579dee4622debea8b89949c35fd")
             policy = installed.policy
             policy["chain_id"] = 1
             self.assertEqual(installed.policy["chain_id"], 421614)

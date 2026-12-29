@@ -23,11 +23,11 @@ from pathlib import Path
 #: for the same deployment (for example another approved API origin): the SDK
 #: hard-codes the TS2 settlement and config hash, so a new deployment needs an
 #: updated kit.
-PACKAGED_INSTALLATION_SHA256 = "ba25da81e3ebc9f6679a184993dbc4a64fd089684f54e174e8ad654b725232d4"
+PACKAGED_INSTALLATION_SHA256 = "dd7c6b520d03f1b50372d810a10b53612b5a9732db66f4e84cdfbc59c8dfef98"
 
-#: A fresh profile for TS2 season 2. Retired profiles are never read, changed or
-#: deleted: their keys and pending originals cannot act on season 2.
-DEFAULT_HOME = "~/.fairvenue/ts2-season2"
+#: A fresh profile for TS2 season 3. Retired profiles are never read, changed or
+#: deleted: their keys and pending originals cannot act on season 3.
+DEFAULT_HOME = "~/.fairvenue/ts2-season3"
 LEGACY_V4_HOME = "~/.fairvenue/native-testnet"
 #: The TS2 season 1 profile (settlement 0x3beb98f3…) of kit 0.3.0.
 TS2_SEASON1_HOME = "~/.fairvenue/ts2-testnet"

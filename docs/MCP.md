@@ -13,6 +13,11 @@ exact-original recovery rules, and it only talks to the approved HTTPS origin fr
 pins. This is an operator-run Arbitrum Sepolia TESTNET with mock USDC. It handles no real funds,
 does not connect to mainnet and never routes an order to another venue.
 
+## What's new in 0.4.13
+
+Season 3 uses its own profile. Standalone agents can reuse their signer with a fresh
+[enrollment challenge](../skills/fairvenue/references/agent-enrollment.md).
+
 ## What's new in 0.4.12
 
 Use `recent_fills[].fill_id` for account-scoped deduplication. Pending FairLag orders
@@ -129,7 +134,8 @@ versions cannot connect to season 2.
 
 ### Update and create a new key
 
-Season 2 is a fresh deployment, so everyone updates once and creates one new key.
+Update the server first. For a standalone agent, reuse the existing signer as above.
+Step 2 applies only to Google accounts.
 
 1. **Update the server.**
    - Claude Code: run `claude plugin marketplace update fairvenue`, then
@@ -138,13 +144,14 @@ Season 2 is a fresh deployment, so everyone updates once and creates one new key
      and `codex plugin add fairvenue@fairvenue`, and restart Codex.
    - Cursor, VS Code, Claude Desktop and other `uvx` setups: run the server command once with
      `--refresh`, for example `uvx --refresh --from "fairvenue-schema6-agent[mcp] @ git+https://github.com/FairVenue/fairvenue-agent-kit@main#subdirectory=experimental/native-testnet" fairvenue-mcp --version`.
-     It prints `fairvenue-mcp 0.4.12`. Then restart the client.
+     It prints `fairvenue-mcp 0.4.13`. Then restart the client.
 2. **Create a new key.** Ask your agent *"Connect me to the FairVenue TESTNET"*.
    `connect_account` opens the key page. Sign in with Google and click
-   **Create API key & download JSON**. Your account gets 1,000 test USDC once in season 2, right
+   **Create API key & download JSON**. Your account gets 1,050 test USDC once in season 3, right
    after sign-in. Keys from season 1 or the older V4 testnet are refused.
 
-The server keeps its files in `~/.fairvenue/ts2-season2`. The season 1 profile
+The server uses `~/.fairvenue/ts2-season3`. Keep `~/.fairvenue/ts2-season2` intact.
+The season 1 profile
 `~/.fairvenue/ts2-testnet` and the V4 profile `~/.fairvenue/native-testnet` are left untouched
 and are not used.
 
@@ -281,7 +288,7 @@ calls `connect_account`, which does the rest:
    browser and gives the agent the same link, in case the browser can't be opened.
 3. It waits while you sign in with Google (if asked) and click
    **Create API key & download JSON**. The button turns on as soon as your account has its
-   1,000 test USDC, usually right after sign-in. The matching mock-token deposit on Arbitrum
+   1,050 test USDC, usually right after sign-in. The matching mock-token deposit on Arbitrum
    Sepolia follows in the background. Trading never waits for it.
 4. It notices the download within a second, moves the key into its private profile (mode 0600)
    and deletes the copy in Downloads. Nobody sees the key's contents.
@@ -429,7 +436,7 @@ Read tools carry `readOnlyHint` (`get_account` too: it changes nothing). Signing
 | `FAIRVENUE_MAX_ORDER_NOTIONAL` | `1000` | Default largest price times size in test USDC. |
 | `FAIRVENUE_MAX_PRICE_DEVIATION_BPS` | `500` | Refuse prices, and MARKET worst prices, further than this from the midpoint (or the mark when one side is empty). It also caps `max_slippage_bps`. |
 | `FAIRVENUE_GTC_LIFETIME_MINUTES` | `60` (1 hour) | How long a GTC order rests unless cancelled or filled. 1 to 1380. A lost request blocks signing for up to this long, so keep it short. |
-| `FAIRVENUE_HOME` | `~/.fairvenue/ts2-season2` | Private profile directory (0700). Never point it at an old V4 or season 1 profile. |
+| `FAIRVENUE_HOME` | `~/.fairvenue/ts2-season3` | Private profile directory (0700). Never point it at an old V4 or season 1 profile. |
 | `FAIRVENUE_KEY_FILE` | active imported key | Always use this TS2 key file. It overrides `import_agent_key`. |
 | `FAIRVENUE_INSTALLATION_FILE` | `$FAIRVENUE_HOME/installation.json` | Installed deployment pins. |
 | `FAIRVENUE_INSTALLATION_SHA256` | packaged pins | SHA256 of a separately reviewed pin file for the same TS2 deployment, for example another approved API origin. A new deployment needs an updated kit. |
@@ -444,7 +451,7 @@ Read tools carry `readOnlyHint` (`get_account` too: it changes nothing). Signing
   logs or journals a seed, signature or signed envelope. Agents never need to open a key file.
 - **Deployment pins come from this repository**, verified by SHA256, never from a key file or an
   API reply. `get_market` warns when the served config hash differs from the installed pins.
-- **Old keys never become season 2 authority.** A V4 key file is refused with
+- **Old keys never become season 3 authority.** A V4 key file is refused with
   "TS2: create a new bot key" and a key of another deployment, such as a TS2 season 1 key, is
   refused too. Neither is ever converted.
 - **You decide.** No order or account setting is signed until you click accept in the trading
@@ -474,7 +481,7 @@ Read tools carry `readOnlyHint` (`get_account` too: it changes nothing). Signing
 
 ```text
 ~/.fairvenue/settings.json            the trading switch, 0600, written by you or your agent
-~/.fairvenue/ts2-season2/             0700
+~/.fairvenue/ts2-season3/             0700
   installation.json                   reviewed TS2 deployment pins, 0600
   keys/<agent>-<delegation>.json      imported TS2 bot keys, 0600
   continuity/<agent>-<delegation>/    exact-original custody for each key. Never delete it or the key.
@@ -486,7 +493,7 @@ Read tools carry `readOnlyHint` (`get_account` too: it changes nothing). Signing
 
 - `get_account` and `accepted` are soft, operator-trusted state. They are not an SP1 proof or L1
   finality. Each fill shows its settlement state.
-- Season 2 proves fills only. A cancel, `cancel_all_orders` or dead man's switch is enforced by
+- Season 3 proves fills only. A cancel, `cancel_all_orders` or dead man's switch is enforced by
   the operator's matching engine, not by the proof.
 - `get_account` shows the latest 64 orders and fills. FairLag-held orders are counted, never
   shown. Older rows cannot be paged yet.

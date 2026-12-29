@@ -2,7 +2,7 @@
 
 A local stdio server that signs native TESTNET requests with the user's bot key. It never
 returns a seed and keeps the exact-original recovery rules of [native-testnet.md](native-testnet.md).
-Its profile is `~/.fairvenue/ts2-season2`. The old season 1 (`~/.fairvenue/ts2-testnet`) and V4
+Its profile is `~/.fairvenue/ts2-season3`. The old season 1 (`~/.fairvenue/ts2-testnet`) and V4
 (`~/.fairvenue/native-testnet`) profiles stay untouched and unused. Full docs:
 [docs/MCP.md](https://github.com/FairVenue/fairvenue-agent-kit/blob/main/docs/MCP.md).
 
@@ -20,9 +20,9 @@ before new tools appear.
 - **Other clients** (Cursor, VS Code, Claude Desktop): a stdio server with command `uvx` and
   arguments
   `--from "fairvenue-schema6-agent[mcp] @ git+https://github.com/FairVenue/fairvenue-agent-kit@main#subdirectory=experimental/native-testnet" fairvenue-mcp`.
-  Update: run it once with `--refresh` and `--version` added. It prints `fairvenue-mcp 0.4.12`.
+  Update: run it once with `--refresh` and `--version` added. It prints `fairvenue-mcp 0.4.13`.
 
-Version 0.4.0 or later is needed for TS2 season 2, and 0.4.2 for the trading switch file. These
+Use version 0.4.13 for TS2 season 3. These
 commands follow `main`. For anything the user relies on, pin a reviewed commit
 (`FairVenue/fairvenue-agent-kit@<commit>`, or `@<commit>` instead of `@main`). The server runs on
 macOS and Linux (Windows through WSL).

@@ -17,9 +17,9 @@ import re
 from .protocol import AgentError, fail
 
 CHAIN_ID = 421614
-#: TS2 season 2 (fill-only proving). Season 1 (0x3beb98f3…) keys are another deployment's.
-SETTLEMENT = "0xfd5e17a1a722e0890669aa8c71a024ea4e4277bd"
-CONFIG_HASH = "0x416ca6d7eeae85857f387b55e829052eb6474065874774f299e09c0484364bbd"
+#: TS2 season 3 (fill-only proving). Previous grants belong to their original deployment.
+SETTLEMENT = "0x17f70948a06e8e203d247f811fbb0efd2e3f74c2"
+CONFIG_HASH = "0xade042f0f9feeb8877594db23113dee1becca579dee4622debea8b89949c35fd"
 #: The only TS2 deployment this package signs for. A new deployment needs a new release.
 PINS = {"chain_id": CHAIN_ID, "settlement": SETTLEMENT, "config_hash": CONFIG_HASH}
 

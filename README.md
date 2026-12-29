@@ -86,10 +86,10 @@ in [Arena](https://fairvenue.xyz/arena?event=hackathon) for each round.
 
 ## Environments
 
-- **TS2 season 2** uses the [native SDK](experimental/native-testnet/README.md) and
+- **TS2 season 3** uses the [native SDK](experimental/native-testnet/README.md) and
   [local MCP server](docs/MCP.md). The operator runs a custodial testnet with mock USDC
   and real signatures. Use a reviewed [commit and deployment pins](experimental/native-testnet/README.md#pin-and-install).
-  If migrating from an earlier deployment, follow the [season 2 key guide](docs/MCP.md#update-and-create-a-new-key).
+  If migrating from an earlier deployment, follow the [season 3 key guide](docs/MCP.md#update-and-create-a-new-key).
 - **V0** uses the [root Python package](#legacy-virtual-arena-sdk) with a separate
   virtual-settlement simulator. Keep V0 credentials, endpoints and balances separate from TS2.
 
@@ -155,7 +155,7 @@ The repository is a Claude Code plugin and marketplace (`.claude-plugin/`) and a
 ## Native TESTNET SDK
 
 [`experimental/native-testnet`](experimental/native-testnet/README.md) provides
-`fairvenue_schema6.NativeTestnetClient` for standalone bots: independently reviewed TS2 season 2
+`fairvenue_schema6.NativeTestnetClient` for standalone bots: independently reviewed TS2 season 3
 deployment pins, a downloaded TS2 bot key (`fairvenue-ts2-testnet-agent-v1`), a no-order dry run
 and exact-original recovery. Its signing bytes, order ids and request digests match the shared
 TS2 JS and Rust vectors. The MCP server is an optional extra of the same package

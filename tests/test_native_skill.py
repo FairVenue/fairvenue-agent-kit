@@ -9,8 +9,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 NATIVE = ROOT / "skills/fairvenue/references/native-testnet.md"
-# The packaged TS2 season 2 deployment pins (arbitrum-sepolia-ts2.json).
-POLICY_SHA = "ba25da81e3ebc9f6679a184993dbc4a64fd089684f54e174e8ad654b725232d4"
+# The packaged TS2 season 3 deployment pins (arbitrum-sepolia-ts2.json).
+POLICY_SHA = "dd7c6b520d03f1b50372d810a10b53612b5a9732db66f4e84cdfbc59c8dfef98"
 
 
 def test_native_skill_recipe_checks_independent_pins_then_signed_context_only(

@@ -1,6 +1,6 @@
 """Owner-private local profile: deployment pins, imported agent keys, continuity.
 
-Layout under ``FAIRVENUE_HOME`` (default ``~/.fairvenue/ts2-season2``, 0700):
+Layout under ``FAIRVENUE_HOME`` (default ``~/.fairvenue/ts2-season3``, 0700):
 
 - ``installation.json``: the reviewed public TS2 deployment pins (0600).
 - ``keys/<agent>-<delegation>.json``: imported downloaded TS2 bot keys (0600).
@@ -231,7 +231,7 @@ def load_installation(config: Config) -> NativeTestnetInstallation:
         if retired is not None:
             raise SetupError(
                 f"{path} holds the pins of {retired}. This server speaks "
-                "TS2 season 2 and needs a fresh profile: unset FAIRVENUE_HOME and "
+                "TS2 season 3 and needs a fresh profile: unset FAIRVENUE_HOME and "
                 f"FAIRVENUE_INSTALLATION_FILE to use the default {DEFAULT_HOME}. Keep the old "
                 "directory as it is."
             ) from None

@@ -417,7 +417,7 @@ class McpTraderTests(unittest.IsolatedAsyncioTestCase):
         )
         empty = await trader.account()
         self.assertIsNone(empty["account"])
-        self.assertIn("1,000 test USDC", empty["note"])
+        self.assertIn("1,050 test USDC", empty["note"])
 
     async def test_get_account_keeps_partial_fill_positions_across_settlement(self) -> None:
         trader = await self.ready()
@@ -1577,7 +1577,7 @@ class McpSettingsFileTests(unittest.IsolatedAsyncioTestCase):
             subprocess.run(["/bin/sh", "-c", ENABLE_TRADING_COMMAND], check=True)  # noqa: S603
         self.assertIsNone(config.trading_mode)
         self.assertEqual(config.settings_file, home / ".fairvenue" / "settings.json")
-        self.assertEqual(config.home, home / ".fairvenue" / "ts2-season2")
+        self.assertEqual(config.home, home / ".fairvenue" / "ts2-season3")
         trader = profile.trader(config=config)
         self.addCleanup(trader.close)
         trader.install_pins()  # The packaged pins.
@@ -1609,8 +1609,8 @@ class McpConfigAndMarketTests(unittest.TestCase):
         self.assertIsNone(config.trading_mode)
         self.assertIsNone(load_config({"FAIRVENUE_TRADING": " "}).trading_mode)
         self.assertEqual(config.settings_file, Path.home() / ".fairvenue" / "settings.json")
-        # A fresh season 2 profile. The season 1 profile (ts2-testnet) is never reused.
-        self.assertTrue(str(load_config({}).home).endswith(".fairvenue/ts2-season2"))
+        # A fresh season 3 profile. The season 1 profile (ts2-testnet) is never reused.
+        self.assertTrue(str(load_config({}).home).endswith(".fairvenue/ts2-season3"))
         self.assertEqual(load_config({"FAIRVENUE_TRADING": "on"}).trading_mode, "on")
         self.assertEqual(load_config({"FAIRVENUE_TRADING": "off"}).trading_mode, "off")
         self.assertEqual(load_config({"FAIRVENUE_TRADING": "ask"}).trading_mode, "ask")

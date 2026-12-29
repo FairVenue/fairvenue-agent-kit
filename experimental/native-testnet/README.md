@@ -1,4 +1,4 @@
-# Experimental native TESTNET client (TS2 season 2)
+# Experimental native TESTNET client (TS2 season 3)
 
 [Start here: response models, error codes, maker batches, stream and shutdown](../../docs/TS2_BOTS.md).
 
@@ -13,9 +13,10 @@ server's `not_placed` recovery reasons and adds `account()` (the signed account 
 MARKET orders and a local refusal while trading is paused. The earlier calls stay the same:
 `load_native_testnet_installation`, `NativeTestnetClient.from_credentials`, `snapshot()`,
 `run()`, `recover_original()`, `has_pending_request()` and `close()`. Bot keys and grants from
-earlier deployments never become season 2 authority. A V4 key file is refused with
+earlier deployments never become season 3 authority. A V4 key file is refused with
 "TS2: create a new bot key" and a TS2 season 1 key with `previous_deployment`. Create a new key
-instead.
+instead for those deployments. Returning season 2 standalone bots can reuse their signer
+for [a fresh grant](../../skills/fairvenue/references/agent-enrollment.md) in a separate profile.
 
 This package does not establish hosted access, working funding, live native liquidity, proof
 verification or release readiness. Use it only when the operator has separately approved the
@@ -47,9 +48,9 @@ not create an account, trade, fund a wallet or activate a server.
 
 Download a dedicated **TESTNET** bot key with **Create API key & download JSON** in the approved
 native Arena flow. The accepted format is `fairvenue-ts2-testnet-agent-v1`: chain
-**421614 (Arbitrum Sepolia)**, TS2 season 2 settlement
-`0xfd5e17a1a722e0890669aa8c71a024ea4e4277bd` and config hash
-`0x416ca6d7eeae85857f387b55e829052eb6474065874774f299e09c0484364bbd`, with the owner-signed
+**421614 (Arbitrum Sepolia)**, TS2 season 3 settlement
+`0x17f70948a06e8e203d247f811fbb0efd2e3f74c2` and config hash
+`0xade042f0f9feeb8877594db23113dee1becca579dee4622debea8b89949c35fd`, with the owner-signed
 delegation of the key and its Ed25519 seed. These pins bind the supported experimental
 deployment, not a mainnet service. Trading agents cannot withdraw. No wallet, deposit or
 broadcast helper is exposed here.
@@ -66,7 +67,7 @@ One strategy or process owns the key.
 
 Install the operator-approved public installation JSON **independently** of the downloaded
 credential. The artifact `fairvenue_schema6/deployments/arbitrum-sepolia-ts2.json` has SHA256
-`ba25da81e3ebc9f6679a184993dbc4a64fd089684f54e174e8ad654b725232d4` and binds the TS2 pins and the
+`dd7c6b520d03f1b50372d810a10b53612b5a9732db66f4e84cdfbc59c8dfef98` and binds the TS2 pins and the
 HTTPS API origin. The operator must approve its current installation separately. This packaged
 public pin is not a hosted-access or release claim. Copy it to a fresh owner-only file without
 overwriting any existing installation. Review the hash and provenance before use. The loader
@@ -102,7 +103,7 @@ from fairvenue_schema6 import NativeTestnetClient, load_native_testnet_installat
 async def no_order_dry_run():
     installed = load_native_testnet_installation(
         "/private/native-installation.json",
-        expected_sha256="ba25da81e3ebc9f6679a184993dbc4a64fd089684f54e174e8ad654b725232d4",
+        expected_sha256="dd7c6b520d03f1b50372d810a10b53612b5a9732db66f4e84cdfbc59c8dfef98",
     )
     client = NativeTestnetClient.from_credentials(
         "/private/downloaded-testnet-agent.json",
@@ -207,7 +208,7 @@ A successful `run()` returns the operator journal's ACK (`fairvenue-ts2-agent-ac
 the request digest and, for an order, to its own order id) and the exact-original lookup that
 retired it. An ACK is not a fill, settlement or finality. Matching follows after FairLag.
 
-Season 2 proves fills only. The ZK proof checks every executed fill: its signed order and
+Season 3 proves fills only. The ZK proof checks every executed fill: its signed order and
 delegation, limit price, expiry, fees, margin and balances. Cancels, kill-all and the dead man's
 switch are enforced by the operator's matching engine and journal, not by the proof. A cancel ACK
 therefore carries no kill receipt (`digest` and `signature` are null and `kill_seq` is `"0"`).
