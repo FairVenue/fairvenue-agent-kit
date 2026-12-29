@@ -7,16 +7,8 @@ native TESTNET. The existing `fairvenue` SDK still targets virtual Arena. The in
 has an explicit native branch using this package and a separate legacy V0 branch. Never use a V0
 key, bearer token, nonce or virtual balance as native authority.
 
-Version 0.3.0 switched the internals to the TS2 wire. Version 0.4.0 pins TS2 season 2, reads the
-server's `not_placed` recovery reasons and adds `account()` (the signed account read),
-`submit()` (one context read per command), `last_context()`, a `max_slippage_bps` bound for
-MARKET orders and a local refusal while trading is paused. The earlier calls stay the same:
-`load_native_testnet_installation`, `NativeTestnetClient.from_credentials`, `snapshot()`,
-`run()`, `recover_original()`, `has_pending_request()` and `close()`. Bot keys and grants from
-earlier deployments never become season 3 authority. A V4 key file is refused with
-"TS2: create a new bot key" and a TS2 season 1 key with `previous_deployment`. Create a new key
-instead for those deployments. Returning season 2 standalone bots can reuse their signer
-for [a fresh grant](../../skills/fairvenue/references/agent-enrollment.md) in a separate profile.
+Use the reviewed season 3 deployment below. Start with `snapshot()` or `account()`
+to check access without placing an order.
 
 This package does not establish hosted access, working funding, live native liquidity, proof
 verification or release readiness. Use it only when the operator has separately approved the
@@ -46,21 +38,22 @@ not create an account, trade, fund a wallet or activate a server.
 
 ## Credentials and independent installation pins
 
-Download a dedicated **TESTNET** bot key with **Create API key & download JSON** in the approved
-native Arena flow. The accepted format is `fairvenue-ts2-testnet-agent-v1`: chain
-**421614 (Arbitrum Sepolia)**, TS2 season 3 settlement
+- **Standalone agent:** follow [HTTP enrollment](../../skills/fairvenue/references/agent-enrollment.md).
+  Returning bots sign a fresh challenge with the same key.
+- **Google account:** choose **Create API key & download JSON** in Arena.
+
+Both paths use `fairvenue-ts2-testnet-agent-v1`: chain 421614, settlement
 `0x17f70948a06e8e203d247f811fbb0efd2e3f74c2` and config hash
 `0xade042f0f9feeb8877594db23113dee1becca579dee4622debea8b89949c35fd`, with the owner-signed
 delegation of the key and its Ed25519 seed. These pins bind the supported experimental
 deployment, not a mainnet service. Trading agents cannot withdraw. No wallet, deposit or
 broadcast helper is exposed here.
 
-A V4 `fairvenue-native-testnet-agent-v1` file raises `AgentError` with code `v4_key` and the
-message "TS2: create a new bot key." A TS2 key pinned to another settlement or config hash,
-including every TS2 season 1 key (settlement `0x3beb98f3…`), raises `previous_deployment`.
-Neither is ever converted.
+If the SDK reports `previous_deployment`, check the settlement and config hash.
+Never edit a credential to match them. For "TS2: create a new bot key" on a
+Google account, use the Arena key page.
 
-Keep the downloaded file outside repositories, owner-only (`0600` or `0400`). Give a coding agent
+Keep the credential outside repositories, owner-only (`0600` or `0400`). Give a coding agent
 only its local path. Never paste a seed, key file or signed envelope into chat, logs, issues or a
 hosted notebook. Do not send it to a GPU worker. Do not print or recreate a missing private key.
 One strategy or process owns the key.
@@ -82,10 +75,8 @@ Create a dedicated owner-private (`0700`) continuity directory, separate from cr
 other strategy. Its database and fixed sidecars must survive restarts. Do not reset, copy over or
 reinitialize an established namespace.
 
-A bot key lasts until its `expires_at_ms`. Keys created after the 30-day web update last 30 days,
-the season maximum. A key cannot be extended. Create a new key before it expires. The new key gets
-its own new continuity database. Resolve any pending original of the old key with
-`recover_original()` first.
+Check `expires_at_ms` for the key's expiry. Before switching keys, resolve any
+pending original with `recover_original()`. Give the new key its own continuity database.
 
 ## Start with a no-order dry run
 

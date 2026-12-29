@@ -65,6 +65,25 @@ def test_every_launcher_runs_the_same_packaged_server() -> None:
     assert not (ROOT / ".mcp.json").exists()
 
 
+def test_setup_guides_describe_only_the_active_season() -> None:
+    config = (NATIVE / "fairvenue_mcp/config.py").read_text()
+    home = re.search(r'^DEFAULT_HOME = ".*?/ts2-season(\d+)"', config, re.MULTILINE)
+    assert home is not None
+    for guide in (
+        "README.md",
+        "docs/NATIVE_TESTNET.md",
+        "docs/MCP.md",
+        "experimental/native-testnet/README.md",
+        "experimental/native-testnet/fairvenue_mcp/guide.py",
+        "skills/fairvenue/SKILL.md",
+        "skills/fairvenue/references/mcp.md",
+        "skills/fairvenue/references/agent-enrollment.md",
+        "skills/fairvenue/references/native-testnet.md",
+    ):
+        seasons = re.findall(r"\bseason[ -]?(\d+)\b", (ROOT / guide).read_text(), re.IGNORECASE)
+        assert set(seasons) == {home.group(1)}, guide
+
+
 def test_packaged_deployment_pin_is_the_one_everything_names() -> None:
     pins = NATIVE / "fairvenue_schema6/deployments/arbitrum-sepolia-ts2.json"
     digest = hashlib.sha256(pins.read_bytes()).hexdigest()

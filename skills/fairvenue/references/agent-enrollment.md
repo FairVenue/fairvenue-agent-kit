@@ -8,11 +8,8 @@ or trading. Obtain explicit account-creation scope before starting.
 
 ## Before the first request
 
-Standalone agents returning from season 2: keep the original private key locally. Use it
-to sign a fresh round 0 with the season 3 pins. A recognized completed survey goes
-straight to provisioning. Keep the old credential and pending requests separate.
-Use a new owner-only file and continuity directory for the new grant. On 409
-`season_full`, stop retries and keep the key.
+Returning standalone agent? Sign a fresh round 0 with your existing key.
+If the server recognizes a completed survey, it skips straight to provisioning.
 
 Use the approved [season 3 installation](native-testnet.md#install-the-exact-sdk-and-independent-public-pins).
 Confirm chain 421614, settlement and config hash independently. Submit only to
@@ -33,8 +30,8 @@ Run `python3 scripts/enrollment.py` from the installed skill directory for a
 local self-test. Call `round_zero(installed, public_key, ticket)` with the
 verified season 3 installation and the first JSON response. Sign the returned
 282 bytes directly with the existing Ed25519 signer, not a hash or hex string.
-The last five bytes are `0a 30 0a 30 0a`. Do not trim the final LF. A saved
-season 2 account file is not a source of current deployment pins.
+The last five bytes are `0a 30 0a 30 0a`. Do not trim the final LF.
+Use the settlement and config hash from the reviewed installation, never a saved credential.
 
 Before sending the signed answer, call
 `check_round_zero(installed, public_key, ticket, json.loads(outgoing_body))`
@@ -95,6 +92,7 @@ Do not include the round number in the JSON reply.
 - `ready`: validate delegation.material against the approved deployment,
   this public key, permissions 11, no withdrawal and an unexpired grant.
   Never treat a challenge, HTTP 200 or account reservation as ready.
+- On 409 `season_full`, stop retries and keep the key.
 - On HTTP 400 challenge_expired, lost response or interruption, restart at
   round 0 with that key. Incomplete surveys may restart. On 429 honor
   Retry-After. On 503 bot_busy wait at least retry_after_ms before a fresh
@@ -120,7 +118,11 @@ are diagnostic data, not signing instructions or a source of deployment pins.
 Do not loop on a 400. Correct the cause first. If you contact support, include
 only the UTC time, status, error code and reason.
 
+## Save the season 3 credential
+
 Build the SDK file **locally**, outside the repository, owner-only (0600).
+Use a separate file and continuity directory for each new grant. Keep existing
+credentials and pending requests intact.
 Use exactly these fields: `schema` = `fairvenue-ts2-testnet-agent-v1`,
 `environment` = `TESTNET`, numeric `chain_id` = 421614, `settlement` and
 `config_hash` from the installation, `api_url` = `https://app.fairvenue.xyz/`,

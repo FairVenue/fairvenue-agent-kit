@@ -1,21 +1,13 @@
-# Experimental native TESTNET client
+# TS2 season 3 testnet
 
-The separate package and complete self-contained installation, no-order dry-run
-and exact-original recovery guide are in
-[experimental/native-testnet](../experimental/native-testnet/README.md).
+Use the [native Python SDK](../experimental/native-testnet/README.md#pin-and-install)
+on Arbitrum Sepolia with mock USDC. The root `fairvenue` package is a separate simulator.
 
-From version 0.3.0 the client speaks the TS2 testnet with the same calls as before.
-Version 0.4.0 pins TS2 season 2 and adds the signed account read `account()`,
-`submit()` with one context read per command and slippage-bounded MARKET orders. It
-accepts only season 3 TS2 bot keys (`fairvenue-ts2-testnet-agent-v1`). A V4 key file is
-refused with "TS2: create a new bot key" and a TS2 season 1 key as a key of a previous
-deployment.
+- **Standalone bot:** follow [HTTP enrollment](../skills/fairvenue/references/agent-enrollment.md).
+  Returning bots sign a fresh challenge with the same key.
+- **Google account:** use [Arena key setup](../skills/fairvenue/references/native-testnet.md#guide-the-user-to-a-new-key)
+  or [connect through MCP](MCP.md#first-run).
 
-Coding agents can use the same client through the optional MCP server: setup, account
-and market data, signed orders within user-set limits and recovery. See
-[MCP.md](MCP.md).
-
-This is release preparation, not hosted access, proof acceptance or public GO.
-The existing `fairvenue` SDK remains V0-only. The installable skill now routes native TESTNET
-to [its self-contained native guide](../skills/fairvenue/references/native-testnet.md), without
-converting V0 keys or changing the legacy signing/transport.
+Verify the [season 3 deployment settings](../skills/fairvenue/references/native-testnet.md#install-the-exact-sdk-and-independent-public-pins)
+independently of the credential. Start with a [no-order dry run](../experimental/native-testnet/README.md#start-with-a-no-order-dry-run).
+See the [bot guide](TS2_BOTS.md) for account reads, orders and recovery.

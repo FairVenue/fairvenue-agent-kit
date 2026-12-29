@@ -2,8 +2,8 @@
 
 A local stdio server that signs native TESTNET requests with the user's bot key. It never
 returns a seed and keeps the exact-original recovery rules of [native-testnet.md](native-testnet.md).
-Its profile is `~/.fairvenue/ts2-season3`. The old season 1 (`~/.fairvenue/ts2-testnet`) and V4
-(`~/.fairvenue/native-testnet`) profiles stay untouched and unused. Full docs:
+Use the season 3 profile at `~/.fairvenue/ts2-season3`. Leave other profiles intact.
+Full docs:
 [docs/MCP.md](https://github.com/FairVenue/fairvenue-agent-kit/blob/main/docs/MCP.md).
 
 ## Install, update, restart

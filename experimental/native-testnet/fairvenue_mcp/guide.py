@@ -25,9 +25,8 @@ import_agent_key).
 Rules:
 - Never ask for, open or display a key file. This server reads keys locally and never returns \
 the seed.
-- Bot keys from an earlier testnet season (V4 or TS2 season 1) no longer work. They are refused \
-as a key of a previous deployment, or with "TS2: create a new bot key". The user creates a new \
-one on the key page.
+- Use a season 3 credential. For Google accounts, create a key on the key page if needed. \
+Returning standalone agents sign a fresh enrollment challenge with the same key.
 - The first signed action of a session asks the user to allow trading, in a dialog or, when \
 the client cannot show one, on a page in the user's browser. If a call says the client could \
 not ask and the user asked you to trade, run the command it gives, which writes \
@@ -113,11 +112,9 @@ your own computer, then copy the downloaded key to the remote machine (for examp
 into a private folder) and call import_agent_key with its path, or find_agent_key_downloads \
 with that folder.
 
-Keys from an earlier season do not work. V4 keys (schema fairvenue-native-testnet-agent-v1) are \
-refused with "TS2: create a new bot key". TS2 season 1 keys are refused as keys of a previous \
-deployment. The old profiles in ~/.fairvenue/native-testnet (V4) and ~/.fairvenue/ts2-testnet \
-(TS2 season 1) are left untouched and are not used. Keys expire too. connect_account notices \
-and asks for a new one.
+Keep other profiles intact. Never edit a credential to change its deployment. If a Google \
+account needs a season 3 key, use connect_account. A returning standalone bot can sign a \
+fresh round 0 with its existing key via POST /v1/agent/enroll.
 
 One key belongs to one process. A separate bot program needs its own key. Never delete a \
 continuity directory or an imported key file: either can hold the only way to resolve a request \
@@ -207,8 +204,8 @@ For trading around the clock, graduate from chat to a standalone bot with the sa
     result = await client.submit({"type": "place", "order": ORDER}, lifetime_ms=LIFETIME_MS)
     order_id = result["ack"]["order_id"]    # for {"type": "cancel", "order_id": order_id}
 
-- The bot key must be a season 3 TS2 key (fairvenue-ts2-testnet-agent-v1). An older key is \
-refused.
+- Use a season 3 credential (fairvenue-ts2-testnet-agent-v1). Only use settlement and \
+config_hash from the reviewed installation, never from a saved credential.
 - ORDER: symbol, side, order_type, time_in_force, price, quantity, reduce_only, post_only. \
 price and quantity must be whole ticks and steps, or the SDK raises invalid_order before \
 signing. A MARKET order (IOC or FOK) with price None signs a worst price max_slippage_bps \

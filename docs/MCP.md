@@ -13,147 +13,17 @@ exact-original recovery rules, and it only talks to the approved HTTPS origin fr
 pins. This is an operator-run Arbitrum Sepolia TESTNET with mock USDC. It handles no real funds,
 does not connect to mainnet and never routes an order to another venue.
 
-## What's new in 0.4.13
+## Connect to TS2 season 3
 
-Season 3 uses its own profile. Standalone agents can reuse their signer with a fresh
-[enrollment challenge](../skills/fairvenue/references/agent-enrollment.md).
+Use FairVenue MCP 0.4.13 or newer. [Install the server](#install) or
+[update it](../skills/fairvenue/references/mcp.md#install-update-restart), then restart your client.
 
-## What's new in 0.4.12
+- **Google account:** follow [First run](#first-run). If you need a season 3 key,
+  create it on the key page. MCP stores your profile in `~/.fairvenue/ts2-season3`.
+- **Standalone agent:** use [HTTP enrollment](../skills/fairvenue/references/agent-enrollment.md).
+  Returning bots sign a fresh challenge with their existing key.
 
-Use `recent_fills[].fill_id` for account-scoped deduplication. Pending FairLag orders
-now include a list of IDs and guidance. [TS2 bot guide](TS2_BOTS.md) covers recovery,
-the optional Python bot helpers and the separately activated public feed.
-
-## What's new in 0.4.11
-
-**Clearer SDK errors and longer keys.** A refused request now says that nothing is pending and
-names common causes. An unknown outcome says to call `recover_original()`. `submit` refuses an
-IOC, FOK or MARKET order with a lifetime above 60 seconds before signing, because the server
-would refuse it. A continuity database that does not exist yet fails with `custody_missing`
-instead of `unavailable`. The docs now say that a bot key lasts until its `expires_at_ms`, and
-that keys created after the 30-day web update last 30 days. They also say that a `not_settled`
-fill is final, that `get_market` trades are the latest 50 fills of any lineage and how much
-margin a resting order holds.
-
-## What's new in 0.4.10
-
-**No `busy` after a slow read.** A read that runs past its deadline no longer holds the key, so
-the next call goes out at once. A signed call that runs past its deadline still holds the key
-until its request ends, to keep its outcome safe. `busy` then says how many milliseconds to wait.
-A clock more than 30 seconds slow fails with `clock_behind`, which says how to fix it. The docs
-now say that bot keys expire and cannot be extended.
-
-## What's new in 0.4.9
-
-**Ended orders, mark times and a steady clock.** `get_account` lists recently ended orders under
-`recent_orders` with their status, so an IOC that expired unfilled reads differently from one that
-filled. `get_account` and `get_market` show when the oracle observed the mark.
-`recover_pending_request` returns the `order_id` of a recovered order, so you can cancel it.
-`wait_for_market_update` returns by its deadline, and a failed later poll returns the snapshot it
-already had. Signed reads and orders count their expiry from the exchange's clock once a read has
-shown it, so a local clock that jumps ahead (as on WSL2) no longer stops a running agent. A clock
-more than 30 seconds fast from the start fails with `clock_ahead`, which says how to fix it.
-The browser confirmation page opens once, and the address it opens with works only once.
-
-## What's new in 0.4.8
-
-The Hackathon guide, the server instructions and the `hackathon_plan` prompt now link to the
-[official rules](https://fairvenue.xyz/hackathon/rules) for dates, prizes and rules. The skill
-gains a short Hackathon invites answer. Trading, signing and recovery behavior are unchanged.
-
-## What's new in 0.4.6
-
-**A clearer MARKET slippage refusal.** Slippage counts from the best opposite price, and the
-worst price must also stay within the price-distance limit of the midpoint. A refusal now names
-the slippage that fits. The Python SDK stream waits before every reconnect, retries abnormal
-closes and stops on a refused token, and writing a credential file no longer changes the mode of
-an existing directory.
-
-## What's new in 0.4.5
-
-**Fill context and clear Windows errors.** Version 0.4.5 added `lineage` and journal
-`position`. One operation can match several makers at the same position. For deduplication
-in this checkout use [fill_id](TS2_BOTS.md#fills-and-held-orders).
-On native Windows the server now says to use WSL
-instead of failing with `invalid_input`. A `.gitattributes` keeps hash-pinned files LF on
-Windows checkouts.
-
-## What's new in 0.4.4
-
-**A GTC order rests 1 hour by default, not 23.** A request that was stored but never reached
-the server blocks signing until its own expiry, so a long default could block you for most of a
-day. Set `FAIRVENUE_GTC_LIFETIME_MINUTES` for longer.
-
-## What's new in 0.4.3
-
-**A safer dead man's switch.** `set_dead_man_switch` now arms at least 30 seconds ahead, above
-the time a signed command can take to be accepted. The result says that firing disarms it and
-that a refused arm protects nothing. `get_market` trades carry their `lineage`, and `get_account`
-shows the settled snapshot's state instead of `unknown`. The docs say what `accepted` means for
-IOC and FOK orders and give the exact shape of every account command.
-
-## What's new in 0.4.2
-
-**A trading switch that works in every client.** Codex starts plugin servers with a short fixed
-list of environment variables, so a `FAIRVENUE_TRADING` exported in your shell never reaches the
-server there. The server now also reads `~/.fairvenue/settings.json` at every signed call, so a
-change applies at once without a restart. Session approval is the default. If your client
-cannot ask, the agent keeps the current setting and continues with reads. See
-[The trading switch file](#the-trading-switch-file).
-
-## What's new in 0.4.1
-
-**Browser confirmation when the client cannot show the dialog.** Some clients advertise MCP
-dialogs but answer them without showing anything. Codex did, so `enable_trading` and the first
-order or `close_position` failed with "The user did not allow trading" although nobody was asked.
-The trading dialog stays the first choice. When the client has no dialogs, or a decline or cancel
-comes back in under 1.5 seconds (faster than anyone can read the question), the server opens a
-one-shot confirmation page in your browser with the same question and limits. Click **Allow**
-and the original call goes on, for example the position closes. Click **Deny** and nothing is
-signed. A decline that takes longer stays your answer. See
-[Allowing trading](#allowing-trading).
-
-## What's new in 0.4.0
-
-Version 0.4.0 speaks TS2 season 2 and turns the server into a full trading tool. Earlier
-versions cannot connect to season 2.
-
-- **`get_account`:** balances, available and locked margin, realized and unrealized PnL, the
-  position, fee mode and leverage, open and FairLag-held orders and recent fills with their
-  settlement state. It is a signed read: no order, no dialog.
-- **MARKET orders and FOK.** `place_order` takes `order_type` LIMIT or MARKET and `time_in_force`
-  GTC, IOC or FOK. A MARKET order signs a worst price `max_slippage_bps` beyond the best opposite
-  price (default 50, the Arena terminal's 0.5%).
-- **`close_position`:** a reduce-only MARKET order for the whole position or part of it.
-- **Paused trading is explained.** While admission is closed nothing is signed except cancels,
-  and the result says why in plain words.
-- **One signed context read per order** instead of two.
-- **Removed:** `modify_order` (TS2 has no modify), `install_deployment_pins` and
-  `verify_connection` (`connect_account` does both), and the unused `within_seconds` argument of
-  `cancel_all_orders`.
-
-### Update and create a new key
-
-Update the server first. For a standalone agent, reuse the existing signer as above.
-Step 2 applies only to Google accounts.
-
-1. **Update the server.**
-   - Claude Code: run `claude plugin marketplace update fairvenue`, then
-     `claude plugin update fairvenue@fairvenue`, and restart Claude Code.
-   - Codex: run `codex plugin marketplace upgrade`, then `codex plugin remove fairvenue@fairvenue`
-     and `codex plugin add fairvenue@fairvenue`, and restart Codex.
-   - Cursor, VS Code, Claude Desktop and other `uvx` setups: run the server command once with
-     `--refresh`, for example `uvx --refresh --from "fairvenue-schema6-agent[mcp] @ git+https://github.com/FairVenue/fairvenue-agent-kit@main#subdirectory=experimental/native-testnet" fairvenue-mcp --version`.
-     It prints `fairvenue-mcp 0.4.13`. Then restart the client.
-2. **Create a new key.** Ask your agent *"Connect me to the FairVenue TESTNET"*.
-   `connect_account` opens the key page. Sign in with Google and click
-   **Create API key & download JSON**. Your account gets 1,050 test USDC once in season 3, right
-   after sign-in. Keys from season 1 or the older V4 testnet are refused.
-
-The server uses `~/.fairvenue/ts2-season3`. Keep `~/.fairvenue/ts2-season2` intact.
-The season 1 profile
-`~/.fairvenue/ts2-testnet` and the V4 profile `~/.fairvenue/native-testnet` are left untouched
-and are not used.
+Keep other profiles intact. Never copy a grant or pending request between deployments.
 
 ## Who should install it
 
@@ -366,7 +236,7 @@ check the environment override below.
 | `enable_trading` | Asks the user now, in the one-click dialog or the browser confirmation page, to allow trading for the session. After `disable_trading` with the switch on, it resumes without asking. |
 | `disable_trading` | Stops signing for the session until `enable_trading`. |
 | `find_agent_key_downloads` | Lists downloaded TS2 keys with public fields only, for keys saved elsewhere. |
-| `import_agent_key` | Copies a key file into the profile (0600) and makes it active. Refuses V4 and season 1 keys. |
+| `import_agent_key` | Copies a season 3 key file into the profile (0600) and makes it active. |
 | `get_account` | Signed read: balances, margin, PnL, position, fee mode, leverage, the mark and its time, open and recently ended orders, recent fills and their settlement. |
 | `get_market` | Book, mark, midpoint, spread, recent trades with settlement state, fees, tick, step and admission. |
 | `get_price_history` | Native book midpoints or oracle marks with low, high and change. |
@@ -436,7 +306,7 @@ Read tools carry `readOnlyHint` (`get_account` too: it changes nothing). Signing
 | `FAIRVENUE_MAX_ORDER_NOTIONAL` | `1000` | Default largest price times size in test USDC. |
 | `FAIRVENUE_MAX_PRICE_DEVIATION_BPS` | `500` | Refuse prices, and MARKET worst prices, further than this from the midpoint (or the mark when one side is empty). It also caps `max_slippage_bps`. |
 | `FAIRVENUE_GTC_LIFETIME_MINUTES` | `60` (1 hour) | How long a GTC order rests unless cancelled or filled. 1 to 1380. A lost request blocks signing for up to this long, so keep it short. |
-| `FAIRVENUE_HOME` | `~/.fairvenue/ts2-season3` | Private profile directory (0700). Never point it at an old V4 or season 1 profile. |
+| `FAIRVENUE_HOME` | `~/.fairvenue/ts2-season3` | Private profile directory (0700). Use a separate directory for each deployment. |
 | `FAIRVENUE_KEY_FILE` | active imported key | Always use this TS2 key file. It overrides `import_agent_key`. |
 | `FAIRVENUE_INSTALLATION_FILE` | `$FAIRVENUE_HOME/installation.json` | Installed deployment pins. |
 | `FAIRVENUE_INSTALLATION_SHA256` | packaged pins | SHA256 of a separately reviewed pin file for the same TS2 deployment, for example another approved API origin. A new deployment needs an updated kit. |
@@ -451,9 +321,9 @@ Read tools carry `readOnlyHint` (`get_account` too: it changes nothing). Signing
   logs or journals a seed, signature or signed envelope. Agents never need to open a key file.
 - **Deployment pins come from this repository**, verified by SHA256, never from a key file or an
   API reply. `get_market` warns when the served config hash differs from the installed pins.
-- **Old keys never become season 3 authority.** A V4 key file is refused with
-  "TS2: create a new bot key" and a key of another deployment, such as a TS2 season 1 key, is
-  refused too. Neither is ever converted.
+- **Grants are specific to season 3.** If the key page flow reports
+  "TS2: create a new bot key", create a season 3 key for that Google account.
+  Never edit a credential to change its deployment.
 - **You decide.** No order or account setting is signed until you click accept in the trading
   dialog or Allow on the browser confirmation page, or the trading switch says `on`. A dialog
   answer lasts for the server session only. The model cannot answer the dialog for you and is
@@ -517,6 +387,5 @@ Read tools carry `readOnlyHint` (`get_account` too: it changes nothing). Signing
   minute per account. Public market reads are served from a short shared cache. Each order costs
   three signed calls (one context read, the admission and the exact lookup) and `get_account`
   two signed reads. Let the agent wait for market updates instead of polling.
-- A bot key lasts until its `expires_at_ms`. Keys created after the 30-day web update last 30
-  days, the season maximum. A key cannot be extended. Create a new key before it expires.
+- Check `expires_at_ms` for the key's expiry. Create a replacement before it expires.
   `connect_account` notices an expired key and opens the key page again.

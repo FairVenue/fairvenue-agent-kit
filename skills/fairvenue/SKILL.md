@@ -21,7 +21,7 @@ they are connected. When they are missing, install them. They need
 - Other clients, updates and remote machines: [references/mcp.md](references/mcp.md).
 
 New tools appear after the client restarts. Ask the user to restart it, then go on. If
-`setup_status` shows a server older than 0.4.2, update it the same way.
+`setup_status` shows a server older than 0.4.13, [update it](references/mcp.md#install-update-restart).
 
 ## 2. Connect
 
@@ -43,11 +43,9 @@ For the usual browser setup:
 Call `connect_account` and pass its `say_to_user` text on. It opens the key page, where the user
 signs in with Google and clicks **Create API key & download JSON**. It then picks the key up by
 itself. Call it again while it returns `waiting_for_key`. Never ask the user to type done or
-paste a key. Keys from TS2 season 1 or the V4 testnet are refused. Then the user creates a new
-key, nothing else.
+paste a key. Only import a credential issued for season 3.
 
-A bot key lasts until its `expires_at_ms`. Keys created after the 30-day web update last 30 days,
-the season maximum. A key cannot be extended. Create a new key before it expires.
+Check `expires_at_ms` for the key's expiry. Create a replacement before it expires.
 `connect_account` notices an expired key and opens the key page again. A standalone bot swaps in
 the new key, with its own continuity database, after any pending original of the old key resolves.
 

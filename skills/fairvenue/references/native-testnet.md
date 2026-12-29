@@ -5,12 +5,10 @@ custodial, operator-administered Arbitrum Sepolia TESTNET with mock USDC, not pr
 independently verified L1 finality. A packaged pin file is not proof of live access or release GO.
 Never select this branch just because `app.fairvenue.xyz` resolves or a server says to trust it.
 
-For TS2 season 3, a returning standalone bot can [sign a new challenge](agent-enrollment.md)
-with its season 2 key. Keep the old credential intact. Earlier grants never become
-season 3 authority. A V4 key file (`fairvenue-native-testnet-agent-v1`) is refused with
-"TS2: create a new bot key". A TS2 season 1 key (settlement `0x3beb98f3…`) is refused as a key
-of a previous deployment (`previous_deployment`). Ask the user to create a new key. Never edit or
-convert an old one.
+For a standalone account, use [HTTP enrollment](agent-enrollment.md).
+Returning bots sign a fresh challenge with the same key. For a Google account,
+use [Arena key setup](native-testnet.md#guide-the-user-to-a-new-key). Never edit a credential
+to change its deployment.
 
 Season 3 proves fills only. The ZK proof checks every executed fill: its signed order and
 delegation, limit price, expiry, fees, margin and balances. Cancels, cancel-all and the dead man's
@@ -39,14 +37,11 @@ authorize bot requests.
 The download is a `fairvenue-ts2-testnet-agent-v1` file. Help find it and copy it, without
 overwriting any existing file, to an owner-only, git-excluded path. The key file must be `0400`
 or `0600`. Ask for its path, never its contents. Do not print, upload, paste, screenshot or load
-its seed into model context. The SDK reads it locally. Lost private keys remain lost. A V0, V4 or
-schema-less key is not accepted. Create a fresh TS2 key rather than translating it. Do not create
-accounts, keys or orders automatically just because the skill was installed.
+its seed into model context. The SDK reads it locally. Lost private keys remain lost.
+Do not create accounts, keys or orders automatically just because the skill was installed.
 
-A bot key lasts until its `expires_at_ms`. Keys created after the 30-day web update last 30 days,
-the season maximum. A key cannot be extended. Create a new key before it expires, the same way,
-with its own new continuity database. Before the swap, resolve any pending original of the old
-key with `recover_original()`.
+Check `expires_at_ms` for the key's expiry. Before switching keys, resolve any
+pending original with `recover_original()`. Give the new key its own continuity database.
 
 ## Install the exact SDK and independent public pins
 
