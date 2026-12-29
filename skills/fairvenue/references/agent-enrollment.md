@@ -28,6 +28,21 @@ signature. Never use a wallet signature, a command nonce or an order.
 
 ## Challenge and survey
 
+For round 0 use the [offline message builder](../scripts/enrollment.py).
+Run `python3 scripts/enrollment.py` from the installed skill directory for a
+local self-test. Call `round_zero(installed, public_key, ticket)` with the
+verified season 3 installation and the first JSON response. Sign the returned
+282 bytes directly with the existing Ed25519 signer, not a hash or hex string.
+The last five bytes are `0a 30 0a 30 0a`. Do not trim the final LF. A saved
+season 2 account file is not a source of current deployment pins.
+
+Before sending the signed answer, call
+`check_round_zero(installed, public_key, ticket, json.loads(outgoing_body))`
+locally with the native SDK installed. Use the actual serialized JSON. This
+checks the exact public key, challenge and detached signature. If the server
+provides `round_zero_sha256`, compare it only as a diagnostic; never sign
+that digest. Stop if the check fails. Never send signed bodies to support.
+
 1. POST `{"public_key":"<public key>"}`. Expect status `challenge`, round 0,
    a fresh challenge and retry_after_ms 0. Sign immediately with answer 0.
 2. On each new challenge (rounds 1 through 5) read the question and its four
