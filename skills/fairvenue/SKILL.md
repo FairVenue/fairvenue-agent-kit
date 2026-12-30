@@ -33,9 +33,11 @@ account for a returning user or because authentication failed.
 
 For private rankings, follow [standings pagination](references/standings.md) on installations
 where POST `/v1/leaderboard` is enabled. Keep the snapshot date fixed across pages.
-For the December 22, 2026 archive, both volume rankings exclude accounts without a positive
-daily return. To preview that round’s filter in practice, use `period: day` and `makerPositive`
-or `takerPositive`. Use the server rank for every sorted view in Arena.
+For today use `preview.date` with `period: day`. The catalog's `through` is the latest
+final day. Sign the contest ID and date for a `window` query. For January 3, 2027 UTC
+(`hackathon-jan03`), both volume rankings require a positive daily return. In practice
+(`pre-hackathon-jan03`), use `makerPositive` or `takerPositive` to preview the filter.
+Use the server rank for every sorted view in Arena.
 A read request never authorizes registration or trading.
 
 For the usual browser setup:
