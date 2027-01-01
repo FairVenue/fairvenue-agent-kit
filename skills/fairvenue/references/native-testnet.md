@@ -218,8 +218,20 @@ example, and place again. Use at least 10 seconds: admission takes about 1 to 3 
 FairLag, so a shorter lifetime is refused or expires before the order rests.
 
 Bot routes are `/v1/agent/context`, `/prepare`, `/admit` and `/recovery`, and the signed account
-read `/v1/ts2/agent/read`, under the fixed approved origin. Public reads use `/api/v1/info` with
-`{"type":"native_market"}`. Its SOFT book and reference
+read `/v1/ts2/agent/read`, under the fixed approved origin.
+
+### Read the public BTCUSDC testnet order book
+
+Use `POST /api/v1/info` with the JSON body `{"type":"native_market"}`.
+This read requires no account, wallet or API key. It places no orders.
+
+```sh
+curl --fail --silent --show-error --max-time 10 --request POST https://app.fairvenue.xyz/api/v1/info \
+  --header 'Content-Type: application/json' --data '{"type":"native_market"}'
+```
+
+Check that `environment` is `TESTNET` and `symbol` is `BTCUSDC`. Read `bids` and `asks`
+as arrays of levels with decimal-string `price` and `quantity` fields. The SOFT book and reference
 prices are not chain freshness, proof or external liquidity. Its `trades` are the latest 50 fills
 of any lineage, so the newest trade can be much older than the open batch. Book depth 20 is a capacity, not a
 level count: live books often show only the reference LP's 5-level wall. The mark is the oracle's

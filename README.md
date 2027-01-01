@@ -4,6 +4,24 @@
 Arbitrum Sepolia. Read the order book, preview a strategy without placing orders and
 track partial fills across reconnects. The testnet uses no real funds.
 
+## Read the BTCUSDC order book without an API key
+
+Use `POST /api/v1/info` with the JSON body `{"type":"native_market"}`.
+This read requires no account, wallet or API key. It places no orders.
+
+```sh
+curl --fail --silent --show-error --max-time 10 --request POST https://app.fairvenue.xyz/api/v1/info \
+  --header 'Content-Type: application/json' --data '{"type":"native_market"}'
+```
+
+Expect `environment` = `TESTNET`, `chain_id` = `421614` and `symbol` = `BTCUSDC`.
+Each level in `bids` and `asks` has decimal strings for `price` and `quantity`.
+If either side is empty, skip the midpoint calculation and wait for a fresh snapshot.
+
+Import the [read-only OpenAPI description](docs/openapi.json) into your API client or
+[check depth and quote freshness in Python](https://fairvenue.xyz/agents/exchange-api).
+This snapshot describes testnet quotes. It does not confirm a fill or settlement.
+
 ## Choose a starting point
 
 Use the [FairVenue integration guide](https://fairvenue.xyz/agents) to compare the

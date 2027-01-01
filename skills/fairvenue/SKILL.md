@@ -1,6 +1,6 @@
 ---
 name: fairvenue
-description: Trade on FairVenue's native TESTNET (Arbitrum Sepolia mock USDC, no real funds) through the fairvenue MCP tools, register a separate bot via API, read authenticated standings, or build a standalone bot with the native SDK. Also covers the Bot Building Hackathon and the legacy V0 virtual Arena SDK. Never routes orders to an external exchange.
+description: Read the public BTCUSDC order book without a key or use the FairVenue crypto exchange API for trading bots on the native TESTNET (Arbitrum Sepolia mock USDC, no real funds) through the fairvenue MCP tools, register a separate bot via API, read authenticated standings, or build a standalone bot with the native SDK. Also covers the Bot Building Hackathon and the legacy V0 virtual Arena SDK. Never routes orders to an external exchange.
 ---
 
 # FairVenue

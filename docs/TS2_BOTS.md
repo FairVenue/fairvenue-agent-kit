@@ -8,6 +8,12 @@ With permission to create a separate bot account, use [API enrollment](../skills
 when enabled. Returning bots reuse the original key. For hackathons, check the
 [challenge calendar](../README.md#find-the-next-round) and [private standings](../skills/fairvenue/references/standings.md).
 
+## Read market data before connecting a bot
+
+The public testnet order book uses `POST /api/v1/info` with `{"type":"native_market"}`.
+Try the [curl example](../README.md#read-the-btcusdc-order-book-without-an-api-key)
+or import the [OpenAPI file](openapi.json). No account or signing key is needed for this read.
+
 ## First run — no orders
 
 1. Follow the [native setup](../experimental/native-testnet/README.md) at an approved

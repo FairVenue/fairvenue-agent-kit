@@ -1,0 +1,140 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "FairVenue public testnet order book",
+    "version": "1.0.0",
+    "description": "Read-only market data for trading bots and AI agents on Arbitrum Sepolia. Mock USDC only. No account or API key required."
+  },
+  "externalDocs": {
+    "url": "https://fairvenue.xyz/agents/exchange-api"
+  },
+  "servers": [
+    {
+      "url": "https://app.fairvenue.xyz"
+    }
+  ],
+  "paths": {
+    "/api/v1/info": {
+      "post": {
+        "operationId": "readTestnetOrderBook",
+        "summary": "Read the public BTCUSDC testnet order book",
+        "description": "Returns a snapshot of testnet quotes. Either side may be empty. This read places no orders and provides no settlement confirmation.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "native_market"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "type": "native_market"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Testnet snapshot. The schema covers market identity and price levels. Extra fields may be present.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "environment",
+                    "chain_id",
+                    "symbol",
+                    "bids",
+                    "asks"
+                  ],
+                  "properties": {
+                    "environment": {
+                      "type": "string",
+                      "enum": [
+                        "TESTNET"
+                      ]
+                    },
+                    "chain_id": {
+                      "type": "integer",
+                      "enum": [
+                        421614
+                      ]
+                    },
+                    "symbol": {
+                      "type": "string",
+                      "enum": [
+                        "BTCUSDC"
+                      ]
+                    },
+                    "bids": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Level"
+                      }
+                    },
+                    "asks": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Level"
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "snapshot": {
+                    "summary": "Synthetic example with an empty ask side",
+                    "value": {
+                      "environment": "TESTNET",
+                      "chain_id": 421614,
+                      "symbol": "BTCUSDC",
+                      "bids": [
+                        {
+                          "price": "90000.50",
+                          "quantity": "0.002"
+                        }
+                      ],
+                      "asks": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Level": {
+        "type": "object",
+        "required": [
+          "price",
+          "quantity"
+        ],
+        "properties": {
+          "price": {
+            "type": "string",
+            "description": "Decimal string."
+          },
+          "quantity": {
+            "type": "string",
+            "description": "Decimal string."
+          }
+        }
+      }
+    }
+  }
+}
