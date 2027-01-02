@@ -15,6 +15,20 @@ verification or release readiness. Use it only when the operator has separately 
 exact native API origin and deployment pins. Do not point it at the current Arena just because
 both use a similar URL.
 
+## Check connectivity
+
+Run `await client.market_rules()` to check public HTTPS access, then
+`await client.snapshot()` to check the signed context. Neither places an order.
+If the VM requires an HTTP CONNECT tunnel, set `FAIRVENUE_HTTPS_PROXY=http://host:port`
+for the SDK process. The proxy must not require credentials. The SDK verifies
+TLS against the API host. Ordinary `HTTP_PROXY` and `HTTPS_PROXY` are ignored.
+
+For `context_wrong_domain`, compare the chain and settlement loaded by the
+running process with the current deployment below. Keep the key and continuity
+database. For `context_no_delegation`, check the key and grant expiry.
+For `context_service` or `context_rate_limit`, pause polling before another read.
+These diagnostics never resolve a pending order. Use `recover_original()` for that.
+
 ## Pin and install
 
 Use an isolated Python 3.11+ environment. A reviewer must supply an exact commit containing this

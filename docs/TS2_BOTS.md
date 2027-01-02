@@ -132,7 +132,9 @@ Use `AgentError.code`, not message text. Check custody **first**, even on cancel
 | Recovery `accepted` | Journaled. Read orders, fills and position before deciding again. |
 | Recovery `not_placed`, `rejected`, `not_settled` | Terminal. Reconcile, then recompute; never replay a list. |
 | `rate_limited`, `admission_closed` | Pause new orders. Respect backoff and check admission again. |
-| `busy`, `deadline`, `unavailable` | Honor retry_after_ms; back off read-only checks with jitter, up to 60 s. |
+| `busy`, `deadline`, `unavailable`, `context_service`, `context_rate_limit` | Honor retry_after_ms; back off read-only checks with jitter, up to 60 s. |
+| `context_wrong_domain` | Stop polling. Check chain 421614 and the settlement loaded by the running process against the current installation. Keep your key and database. |
+| `context_transport`, `invalid_proxy` | Check public access with `market_rules()`. For a required HTTP CONNECT tunnel, [configure the SDK proxy](../experimental/native-testnet/README.md#check-connectivity). |
 | `rejected`, `invalid_request`, `invalid_order`, `invalid_input`, `unsupported` | Correct the order or setup. Do not automatically loosen protection. |
 | `clock_ahead`, `clock_behind` | Sync your clock, then read again. |
 | `custody_missing`, `context_changed`, `previous_deployment`, `response_invalid`, other | Stop and inspect. Never recreate keys, pins or custody to clear uncertainty. |

@@ -26,6 +26,16 @@ NOT_PLACED = {
 # Fixed public explanations of TS2 codes that a user must act on. Every other
 # code keeps the generic content-free message.
 _MESSAGES = {
+    "context_wrong_domain": "HTTP 400: check chain 421614 and the current season's settlement in the running SDK. Keep your key and database.",
+    "context_bad_request": "HTTP 400: check the agent context request schema and challenge.",
+    "context_bad_signature": "HTTP 401: verify the signing key and exact context challenge bytes.",
+    "context_no_delegation": "HTTP 401: check the delegation expiry, season and signing key.",
+    "context_unauthorized": "HTTP 401: context authorization failed. Check the key and grant.",
+    "context_rate_limit": "HTTP 429: slow down context reads. Avoid concurrent polling.",
+    "context_service": "HTTP 5xx: context service unavailable. Back off before another read.",
+    "context_http_error": "Unexpected HTTP response on the context route. Check the API origin and proxy.",
+    "context_transport": "No usable context reply. Check DNS, TLS and proxy settings with market_rules().",
+    "invalid_proxy": "Set FAIRVENUE_HTTPS_PROXY to http://host:port without credentials, or unset it.",
     "v4_key": "TS2: create a new bot key.",
     "previous_deployment": "This key belongs to a previous testnet deployment. Create a new key.",
     "unsupported": "Order changes are not available. Cancel the order and place a new one.",

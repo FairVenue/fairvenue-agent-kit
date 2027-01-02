@@ -20,9 +20,9 @@ before new tools appear.
 - **Other clients** (Cursor, VS Code, Claude Desktop): a stdio server with command `uvx` and
   arguments
   `--from "fairvenue-schema6-agent[mcp] @ git+https://github.com/FairVenue/fairvenue-agent-kit@main#subdirectory=experimental/native-testnet" fairvenue-mcp`.
-  Update: run it once with `--refresh` and `--version` added. It prints `fairvenue-mcp 0.4.13`.
+  Update: run it once with `--refresh` and `--version` added. It prints `fairvenue-mcp 0.4.14`.
 
-Use version 0.4.13 for TS2 season 3. These
+Use version 0.4.14 for TS2 season 3. These
 commands follow `main`. For anything the user relies on, pin a reviewed commit
 (`FairVenue/fairvenue-agent-kit@<commit>`, or `@<commit>` instead of `@main`). The server runs on
 macOS and Linux (Windows through WSL).

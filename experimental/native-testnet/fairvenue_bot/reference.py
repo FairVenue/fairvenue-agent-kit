@@ -24,6 +24,9 @@ async def previews(client: NativeTestnetClient) -> AsyncIterator[list[Quote]]:
             if error.code not in {
                 "busy",
                 "unavailable",
+                "context_service",
+                "context_transport",
+                "context_rate_limit",
                 "deadline",
                 "outcome_unknown",
                 "admission_closed",

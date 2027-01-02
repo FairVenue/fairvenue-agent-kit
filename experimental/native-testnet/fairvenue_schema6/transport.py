@@ -1,4 +1,4 @@
-"""No-proxy/no-cookie fixed-origin HTTP adapter. No connection occurs on construction."""
+"""Fixed origin, no cookies or ambient proxies. Optional explicit HTTPS tunnel."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import http.client
 import json
 import math
 import os
+import re
 import ssl
 import sys
 import time
@@ -20,6 +21,43 @@ if __name__ != "__main__":
 # Worker exit status of a bounded JSON admit refusal body (validated by the
 # client, never trusted here); 0 is an ordinary 200 reply, anything else fails.
 _REFUSALS = {409: 2, 429: 3}
+_CONTEXT = "/v1/agent/context"
+_CONTEXT_ERRORS = {
+    21: "context_wrong_domain", 22: "context_bad_request",
+    23: "context_bad_signature", 24: "context_no_delegation",
+    25: "context_unauthorized", 26: "context_rate_limit",
+    27: "context_service", 28: "context_http_error",
+}
+
+
+def _context_exit(status, body):
+    # A diagnostic only. Never return the body, even if a proxy echoes a request.
+    try:
+        message = json.loads(body)["error"]
+        if not isinstance(message, str):
+            message = ""
+    except (ValueError, KeyError, TypeError, RecursionError):
+        message = ""
+    if status == 400:
+        return 21 if message.startswith("Wrong agent context domain.") else 22
+    if status == 401:
+        if message.startswith("Invalid agent key or signature."):
+            return 23
+        if message.startswith("No active delegation for this signing key"):
+            return 24
+        return 25
+    if status == 429:
+        return 26
+    return 27 if 500 <= status < 600 else 28
+
+
+def _proxy(value):
+    if not value:
+        return None
+    match = re.fullmatch(r"http://([a-zA-Z0-9.-]{1,253}):([0-9]{1,5})/?", value)
+    if not match or not 1 <= int(match[2]) <= 65535:
+        raise ValueError()
+    return match[1], int(match[2])
 # The only paths: the agent endpoints, the bot-signed account read and the
 # public market read, which needs the TS2 tick and lot sizes. No cookie or key
 # reaches any of them.
@@ -33,7 +71,7 @@ def _limit(path):
     return 131072 if path in ("/api/v1/info", "/v1/ts2/agent/read") else 16384
 
 
-def _http(origin, path, body, timeout):
+def _http(origin, path, body, timeout, proxy=None):
     """Disposable worker only: no SDK signer, cookies, callback or private-key import.
 
     Returns ``(exit_status, body)``: 0 for a 200 reply, or ``_REFUSALS`` for a
@@ -44,12 +82,16 @@ def _http(origin, path, body, timeout):
     connection = None
     try:
         if url.scheme == "https":
+            target = _proxy(proxy)
+            host, port = target or (url.hostname, url.port)
             connection = http.client.HTTPSConnection(
-                url.hostname, url.port, timeout=timeout, context=ssl.create_default_context()
+                host, port, timeout=timeout, context=ssl.create_default_context()
             )
+            if target:
+                connection.set_tunnel(url.hostname, url.port or 443)
         else:
             connection = http.client.HTTPConnection(url.hostname, url.port, timeout=timeout)
-        # No ambient requests session, Cookie, Authorization, proxy or redirect support.
+        # CONNECT carries no agent headers. TLS still authenticates the original host.
         connection.request("POST", path, body=body, headers={
             "Content-Type": "application/json", "Origin": origin,
             "Cache-Control": "no-store", "Connection": "close",
@@ -57,7 +99,11 @@ def _http(origin, path, body, timeout):
         response = connection.getresponse()
         status = 0 if response.status == 200 else (
             _REFUSALS.get(response.status) if path == "/v1/agent/admit" else None)
-        if status is None or response.getheader("Content-Type", "").split(";", 1)[0].strip() != "application/json":
+        json_reply = response.getheader("Content-Type", "").split(";", 1)[0].strip() == "application/json"
+        context_error = path == _CONTEXT and response.status != 200
+        if context_error and not json_reply:
+            return _context_exit(response.status, b""), b""
+        if not context_error and (status is None or not json_reply):
             raise ValueError()
         chunks = []
         size = 0
@@ -72,6 +118,8 @@ def _http(origin, path, body, timeout):
             if time.monotonic() >= deadline:
                 raise ValueError()
             if not chunk:
+                if context_error:
+                    return _context_exit(response.status, b"".join(chunks)), b""
                 return status, b"".join(chunks)
             size += len(chunk)
             if size > limit:
@@ -130,11 +178,19 @@ class HttpTransport:
         process = None
         exchange = None
         creation = None
+        worker_env = {}
+        if self.__scheme == "https":
+            proxy = os.environ.get("FAIRVENUE_HTTPS_PROXY")
+            try:
+                if _proxy(proxy):
+                    worker_env["FAIRVENUE_HTTPS_PROXY"] = proxy
+            except ValueError:
+                fail("invalid_proxy")
         try:
             creation = asyncio.create_task(asyncio.create_subprocess_exec(
                 sys.executable, "-I", os.path.realpath(__file__),
                 stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.DEVNULL, env={},
+                stderr=asyncio.subprocess.DEVNULL, env=worker_env,
             ))
             # Cancellation during spawn must not lose ownership of the created child.
             process = await asyncio.shield(creation)
@@ -179,6 +235,8 @@ class HttpTransport:
             if refusal is not None and path == "/v1/agent/admit":
                 raise AdmitRefusal(refusal, result)
             if process.returncode != 0:
+                if path == _CONTEXT:
+                    fail(_CONTEXT_ERRORS.get(process.returncode, "context_transport"))
                 fail("unavailable")
             return result
         except AgentError:
@@ -232,7 +290,8 @@ if __name__ == "__main__":
         # Header limits are scoped to this disposable interpreter, not the caller.
         http.client._MAXLINE = 8192
         http.client._MAXHEADERS = 32
-        status, reply = _http(request["origin"], request["path"], body, request["timeout"])
+        status, reply = _http(request["origin"], request["path"], body, request["timeout"],
+                              os.environ.get("FAIRVENUE_HTTPS_PROXY"))
         sys.stdout.buffer.write(reply)
         sys.stdout.buffer.flush()
     except BaseException:

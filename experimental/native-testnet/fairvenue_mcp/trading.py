@@ -170,6 +170,8 @@ FAILURE_GUIDANCE = {
 def failure_guidance(error: AgentError) -> str:
     """The guidance for one SDK failure, with the wait that a ``busy`` error gives."""
     code: str = error.code
+    if (code.startswith("context_") and code != "context_changed") or code == "invalid_proxy":
+        return str(AgentError(code))
     if error.retry_after_ms is not None:
         return (
             "An earlier call on this key is still finishing. "

@@ -115,6 +115,12 @@ An unavailable, expired, revoked or foreign context is a recoverable setup failu
 to use V0 or V4, change pins, rotate a key, reset custody or repeat funding. Report a bounded error
 code, not a context object, grant, signed request or traceback containing upstream data.
 
+On `context_wrong_domain`, stop polling and compare the running SDK's chain and
+settlement with the current installation. On `context_transport`, check
+`market_rules()` separately. For networks requiring an HTTP CONNECT tunnel,
+the operator can set `FAIRVENUE_HTTPS_PROXY=http://host:port` without credentials.
+Back off on `context_service` or `context_rate_limit`. Do not retry a command.
+
 ## Authorized trading and exact-original recovery
 
 Before any trade agree on size, price or slippage protection and strategy scope. `snapshot()`
