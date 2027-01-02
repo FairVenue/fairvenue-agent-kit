@@ -23,9 +23,11 @@ If the VM requires an HTTP CONNECT tunnel, set `FAIRVENUE_HTTPS_PROXY=http://hos
 for the SDK process. The proxy must not require credentials. The SDK verifies
 TLS against the API host. Ordinary `HTTP_PROXY` and `HTTPS_PROXY` are ignored.
 
-For `context_wrong_domain`, compare the chain and settlement loaded by the
-running process with the current deployment below. Keep the key and continuity
-database. For `context_no_delegation`, check the key and grant expiry.
+After `context_wrong_domain`, the same client skips signed context requests
+for five minutes. The next call checks the public market against all three
+installed pins before signing again. No background task runs. If the deployment
+changed, update the kit and check the grant. Keep the key and continuity database.
+For `context_no_delegation`, check the key and grant expiry.
 For `context_service` or `context_rate_limit`, pause polling before another read.
 These diagnostics never resolve a pending order. Use `recover_original()` for that.
 

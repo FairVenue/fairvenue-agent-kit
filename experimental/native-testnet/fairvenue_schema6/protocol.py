@@ -26,7 +26,7 @@ NOT_PLACED = {
 # Fixed public explanations of TS2 codes that a user must act on. Every other
 # code keeps the generic content-free message.
 _MESSAGES = {
-    "context_wrong_domain": "HTTP 400: check chain 421614 and the current season's settlement in the running SDK. Keep your key and database.",
+    "context_wrong_domain": "Signed context paused. Check the installed chain and settlement. The next call after five minutes checks the public market first. Keep your key and database.",
     "context_bad_request": "HTTP 400: check the agent context request schema and challenge.",
     "context_bad_signature": "HTTP 401: verify the signing key and exact context challenge bytes.",
     "context_no_delegation": "HTTP 401: check the delegation expiry, season and signing key.",

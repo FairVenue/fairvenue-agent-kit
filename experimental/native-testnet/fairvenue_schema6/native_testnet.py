@@ -289,6 +289,7 @@ class NativeTestnetClient:
         # client, and when the transport ends the calls that still hold it.
         self._released, self._fence_until = set(), 0.0
         self._last_context = None
+        self._domain_check_after = None
         # The exchange's wall clock from the latest account read, with this
         # machine's monotonic time then. Signed expiries follow it.
         self._server_clock = None
@@ -425,16 +426,33 @@ class NativeTestnetClient:
             self._busy = False
 
     async def _context(self, post, sign, highest):
+        # A domain refusal can stop requests, never change the signing domain.
+        # After the cooldown only a new caller may initiate a public check.
+        if self._domain_check_after is not None:
+            if time.monotonic() < self._domain_check_after:
+                fail("context_wrong_domain")
+            self._domain_check_after = time.monotonic() + 300
+            market = await post(_INFO, {"type": "native_market"})
+            if not isinstance(market, dict) or any(market.get(k) != v for k, v in self._pins.items()):
+                fail("context_wrong_domain")
+            ts2.market_rules(market, self._pins)
         material = self._grant["material"]
         challenge = encoded_hex(secrets.token_bytes(32))
         if challenge == "0x" + "00" * 32:
             fail("unavailable")
         signature = await sign(ts2.context_signing_bytes(self._pins, material["agent_public_key"], challenge))
-        reply = await post("/v1/agent/context", {"schema":ts2.CONTEXT_REQUEST_SCHEMA,
-                           "chain_id":self._pins["chain_id"],"settlement":self._pins["settlement"],
-                           "agent_public_key":material["agent_public_key"],"challenge":challenge,
-                           "signature":signature})
+        try:
+            reply = await post("/v1/agent/context", {"schema":ts2.CONTEXT_REQUEST_SCHEMA,
+                               "chain_id":self._pins["chain_id"],"settlement":self._pins["settlement"],
+                               "agent_public_key":material["agent_public_key"],"challenge":challenge,
+                               "signature":signature})
+        except AgentError as error:
+            if error.code == "context_wrong_domain":
+                self._last_context = None
+                self._domain_check_after = time.monotonic() + 300
+            raise
         context, server_next = ts2.context_copy(reply, self._pins, self._grant, challenge)
+        self._domain_check_after = None
         self._last_context = copy.deepcopy(context)
         # Never below a security command nonce this key already signed.
         next_nonce = max(int(server_next), highest + 1)

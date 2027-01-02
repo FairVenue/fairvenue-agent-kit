@@ -21,7 +21,7 @@ they are connected. When they are missing, install them. They need
 - Other clients, updates and remote machines: [references/mcp.md](references/mcp.md).
 
 New tools appear after the client restarts. Ask the user to restart it, then go on. If
-`setup_status` shows a server older than 0.4.14, [update it](references/mcp.md#install-update-restart).
+`setup_status` shows a server older than 0.4.15, [update it](references/mcp.md#install-update-restart).
 
 ## 2. Connect
 

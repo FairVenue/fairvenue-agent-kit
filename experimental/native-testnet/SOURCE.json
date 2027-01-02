@@ -1,8 +1,8 @@
 {
   "schema": "fairvenue-native-testnet-source-parity-v1",
   "status": "experimental-release-preparation-not-hosted-acceptance",
-  "source": "TS2 SDK based on FairVenue/fairvenue-agent-kit e267d583 with season 3 deployment pins, context diagnostics and optional HTTPS tunneling.",
-  "public_base_commit": "e267d5830486fbb7563e8957aa2730996dd87dcf",
+  "source": "TS2 SDK based on FairVenue/fairvenue-agent-kit 864d6b20 with a pinned public market check after context domain refusals.",
+  "public_base_commit": "864d6b2085d25d0ac61dfb5dba6323ed6a0b2fd4",
   "byte_identical": [
     {
       "path": "requirements.txt",
@@ -38,11 +38,11 @@
     },
     {
       "path": "fairvenue_schema6/native_testnet.py",
-      "sha256": "8aa4925a4764b6ec56b02bdb4c7790ba11ee006cfd9363688ba71380760a1dfa"
+      "sha256": "276071f4102927ccbb85a584dcd251a8a3b67eef369e6f80db592c199611c278"
     },
     {
       "path": "fairvenue_schema6/protocol.py",
-      "sha256": "8e5a067d9e48e0066d158539cd7ec789726cdb45a9477c8937592c894c725f0b"
+      "sha256": "d3e1233b42b036bbe2eac042ab42cb3d16473a42a7d45d488e6723912db71135"
     },
     {
       "path": "fairvenue_schema6/transport.py",
@@ -88,7 +88,7 @@
   "public_extensions": [
     {
       "path": "pyproject.toml",
-      "sha256": "f6fd7d4a3649c83a2c852dadcce6c4668fe826518cda492b5219dfdc47bc728a"
+      "sha256": "4001036d3f07ccbf4d19bf31d3ed581c898d380513199722634bcea7be17e477"
     }
   ],
   "tests": "TS2 tests are byte-identical copies of the source tests: shared JS/Rust vector parity (order ids, signing messages, signatures, request_sha256), TS2 key files (V4 refused by name), installation pins and the client against a synthetic TS2 server. The source-closed schema6 suites test_agent.py and test_context.py are copied with package-local vector paths. The fixtures are byte-identical to verifiable-testnet/trade-settlement/fixtures and onboarding/web.",

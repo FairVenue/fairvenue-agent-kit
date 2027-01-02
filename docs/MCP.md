@@ -15,7 +15,7 @@ does not connect to mainnet and never routes an order to another venue.
 
 ## Connect to TS2 season 3
 
-Use FairVenue MCP 0.4.14 or newer. [Install the server](#install) or
+Use FairVenue MCP 0.4.15 or newer. [Install the server](#install) or
 [update it](../skills/fairvenue/references/mcp.md#install-update-restart), then restart your client.
 
 - **Google account:** follow [First run](#first-run). If you need a season 3 key,
